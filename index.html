@@ -3,278 +3,334 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What Is Wrong With My Cookie? — Dessert CV Assistant</title>
+  <title>What Is Wrong With My Cookie? — Dessert Veda Manuscript</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🍪</span>
-        <div>
-          <h1 class="brand-title">What Is Wrong With My Cookie?</h1>
-          <p class="brand-subtitle">AI Dessert Prep Inspector &amp; Adaptive Recipe Studio</p>
-        </div>
-      </div>
+  <!-- SVG Filters for torn parchment edges & hand-ruled ink lines -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="torn-paper-edge" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="hand-ink" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="2" seed="3" result="inkNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
 
-      <nav class="step-nav" aria-label="Workflow steps">
-        <button class="step-pill active" data-step="select" id="nav-select">
-          <span class="step-num">1</span> Pick Dessert
-        </button>
-        <button class="step-pill" data-step="configure" id="nav-configure" disabled>
-          <span class="step-num">2</span> Needs &amp; Pantry
-        </button>
-        <button class="step-pill" data-step="bake" id="nav-bake" disabled>
-          <span class="step-num">3</span> Recipe &amp; Scan
-        </button>
-      </nav>
-    </header>
+  <div class="manuscript-desk">
+    <div class="app-shell">
+      <div class="parchment-sheet" aria-hidden="true"></div>
+      <div class="parchment-stains" aria-hidden="true"></div>
+      <div class="folio-crease" aria-hidden="true"></div>
+      <span class="marginalia marginalia-left" aria-hidden="true">M-66<br />सं. १</span>
+      <span class="marginalia marginalia-right" aria-hidden="true">पृ. २</span>
 
-    <main class="main-content">
-      <!-- STEP 1: WHAT ARE YOU MAKING TODAY? (DESSERTS ONLY) -->
-      <section id="view-select" class="view active" aria-labelledby="select-heading">
-        <div class="section-header">
-          <h2 id="select-heading">What are you making today?</h2>
-          <p>Choose a dessert to customize your recipe and calibrate the vision inspector.</p>
-        </div>
-
-        <!-- Dessert Category Tabs -->
-        <div class="dessert-tabs" role="tablist" aria-label="Dessert categories">
-          <button class="tab-btn active" role="tab" aria-selected="true" data-category="all">All Desserts</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-category="baked">Cookies &amp; Bars</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-category="cakes">Cakes &amp; Muffins</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-category="chilled">Chilled &amp; Creamy</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-category="griddle">Griddle &amp; Pastry</button>
-        </div>
-
-        <!-- Dessert Grid -->
-        <div id="dessert-grid" class="dessert-grid" role="list">
-          <!-- Populated by app.js -->
-        </div>
-      </section>
-
-      <!-- STEP 2: QUANTITY, DIETARY NEEDS & AVAILABLE INGREDIENTS -->
-      <section id="view-configure" class="view" aria-labelledby="config-heading" hidden>
-        <div class="section-header with-back">
-          <button class="btn-ghost" id="btn-back-select" type="button">← Change Dessert</button>
-          <div>
-            <h2 id="config-heading">Customize Your <span id="selected-dessert-name">Dessert</span></h2>
-            <p>Set your batch size, dietary style, and check off the ingredients you have.</p>
-          </div>
-        </div>
-
-        <div class="config-grid">
-          <!-- Left column: Quantity & Dietary Mode -->
-          <div class="card">
-            <h3 class="card-title">1. How much are you making?</h3>
-            <div class="quantity-control">
-              <div class="preset-group" id="quantity-presets" role="radiogroup" aria-label="Batch size">
-                <!-- Populated by app.js -->
-              </div>
-              <div class="custom-qty">
-                <label for="qty-multiplier">Scale multiplier:</label>
-                <div class="stepper">
-                  <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
-                  <input type="number" id="qty-multiplier" min="0.5" max="4" step="0.5" value="1" />
-                  <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
-                </div>
-                <span class="qty-unit" id="qty-yield-label">12 servings</span>
-              </div>
+      <!-- Double-ruled illuminated manuscript inner frame -->
+      <div class="folio-frame">
+        <!-- Top Invocation & Navigation -->
+        <header class="topbar">
+          <div class="brand">
+            <div class="vedic-seal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="48" height="48">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" />
+                <path d="M32 10 C37 20, 37 26, 32 32 C27 26, 27 20, 32 10 Z" fill="currentColor" opacity="0.85" />
+                <path d="M32 54 C37 44, 37 38, 32 32 C27 38, 27 44, 32 54 Z" fill="currentColor" opacity="0.85" />
+                <path d="M10 32 C20 27, 26 27, 32 32 C26 37, 20 37, 10 32 Z" fill="currentColor" opacity="0.85" />
+                <path d="M54 32 C44 27, 38 27, 32 32 C38 37, 44 37, 54 32 Z" fill="currentColor" opacity="0.85" />
+                <circle cx="32" cy="32" r="4.5" fill="#9e2b1f" />
+              </svg>
             </div>
-
-            <h3 class="card-title spaced-top">2. Recipe Style / Dietary Need</h3>
-            <div class="diet-options" id="diet-options" role="radiogroup" aria-label="Recipe dietary style">
-              <label class="diet-card selected">
-                <input type="radio" name="diet" value="classic" checked />
-                <span class="diet-emoji">🥚</span>
-                <span class="diet-name">Classic (With Egg)</span>
-                <span class="diet-desc">Traditional rich texture &amp; structure</span>
-              </label>
-              <label class="diet-card">
-                <input type="radio" name="diet" value="eggless" />
-                <span class="diet-emoji">🌱</span>
-                <span class="diet-name">Eggless</span>
-                <span class="diet-desc">Uses yogurt, milk, or flax binder</span>
-              </label>
-              <label class="diet-card">
-                <input type="radio" name="diet" value="protein" />
-                <span class="diet-emoji">💪</span>
-                <span class="diet-name">High-Protein</span>
-                <span class="diet-desc">Boosted with whey/plant protein &amp; Greek yogurt</span>
-              </label>
-              <label class="diet-card">
-                <input type="radio" name="diet" value="vegan" />
-                <span class="diet-emoji">🥥</span>
-                <span class="diet-name">Vegan / Dairy-Free</span>
-                <span class="diet-desc">Plant butter, oat/almond milk &amp; egg-free</span>
-              </label>
+            <div>
+              <div class="sanskrit-rubric">॥ मिष्टान्न-संहिता • Sweet Manuscript ॥</div>
+              <h1 class="brand-title">What Is Wrong With My Cookie?</h1>
+              <p class="brand-subtitle">Ancient Folio of Dessert Alchemy &amp; Vision Inspection</p>
             </div>
           </div>
 
-          <!-- Right column: Ingredients You Have -->
-          <div class="card">
-            <div class="card-header-row">
-              <h3 class="card-title">3. What ingredients do you have?</h3>
-              <button type="button" class="btn-link" id="btn-toggle-all-ingredients">Uncheck all</button>
-            </div>
-            <p class="card-hint">Uncheck anything you're missing — we'll adapt the recipe with smart swaps or warn you before you start.</p>
+          <nav class="step-nav" aria-label="Workflow steps">
+            <button class="step-pill active" data-step="select" id="nav-select">
+              <span class="step-num">I</span> Pick Dessert
+            </button>
+            <button class="step-pill" data-step="configure" id="nav-configure" disabled>
+              <span class="step-num">II</span> Needs &amp; Pantry
+            </button>
+            <button class="step-pill" data-step="bake" id="nav-bake" disabled>
+              <span class="step-num">III</span> Folio &amp; Scan
+            </button>
+          </nav>
+        </header>
 
-            <ul class="ingredient-checklist" id="pantry-checklist">
+        <div class="folio-divider" aria-hidden="true">
+          <span>⸻ ❖ ⸻</span>
+        </div>
+
+        <main class="main-content">
+          <!-- STEP 1: WHAT ARE YOU MAKING TODAY? (DESSERTS ONLY) -->
+          <section id="view-select" class="view active" aria-labelledby="select-heading">
+            <div class="section-header">
+              <h2 id="select-heading">What are you making today?</h2>
+              <p>Select a sweet preparation from the illuminated plates below to calibrate your scroll &amp; vision oracle.</p>
+            </div>
+
+            <!-- Dessert Category Tabs -->
+            <div class="dessert-tabs" role="tablist" aria-label="Dessert categories">
+              <button class="tab-btn active" role="tab" aria-selected="true" data-category="all">All Desserts</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-category="baked">Cookies &amp; Bars</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-category="cakes">Cakes &amp; Muffins</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-category="chilled">Chilled &amp; Creamy</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-category="griddle">Griddle &amp; Pastry</button>
+            </div>
+
+            <!-- Dessert Grid -->
+            <div id="dessert-grid" class="dessert-grid" role="list">
               <!-- Populated by app.js -->
-            </ul>
-
-            <div class="swap-preview" id="swap-preview" hidden>
-              <strong>Smart Swaps Applied:</strong>
-              <ul id="swap-list"></ul>
             </div>
+          </section>
 
-            <div class="config-actions">
-              <button type="button" class="btn-primary btn-large" id="btn-generate-recipe">
-                Generate Tailored Recipe →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 3: RECIPE + LIVE CAMERA PREP SCANNER -->
-      <section id="view-bake" class="view" aria-labelledby="bake-heading" hidden>
-        <div class="section-header with-back">
-          <button class="btn-ghost" id="btn-back-config" type="button">← Adjust Ingredients / Needs</button>
-          <div>
-            <h2 id="bake-heading">
-              <span id="recipe-title">Chocolate Chip Cookies</span>
-              <span class="badge" id="recipe-mode-badge">Classic</span>
-              <span class="badge badge-soft" id="recipe-yield-badge">12 cookies</span>
-            </h2>
-            <p id="recipe-summary">Follow the steps below and scan your bowl or tray anytime for instant CV feedback.</p>
-          </div>
-        </div>
-
-        <div class="bake-workspace">
-          <!-- Left: Generated Recipe & Interactive Steps -->
-          <div class="recipe-panel card">
-            <div class="recipe-subtabs" role="tablist">
-              <button class="subtab-btn active" data-subtab="steps" role="tab" aria-selected="true">Prep Steps</button>
-              <button class="subtab-btn" data-subtab="ingredients" role="tab" aria-selected="false">Ingredients</button>
-            </div>
-
-            <div id="subtab-steps" class="subtab-panel active">
-              <ol class="recipe-steps" id="recipe-steps-list">
-                <!-- Populated by app.js -->
-              </ol>
-            </div>
-
-            <div id="subtab-ingredients" class="subtab-panel" hidden>
-              <ul class="scaled-ingredients" id="scaled-ingredients-list">
-                <!-- Populated by app.js -->
-              </ul>
-            </div>
-          </div>
-
-          <!-- Right: Camera Scanner & Mistake Detection Engine -->
-          <div class="scanner-panel card">
-            <div class="scanner-header">
-              <div>
-                <h3 class="card-title">📷 Live Prep Vision Scanner</h3>
-                <p class="card-hint">Scan your batter, dough, or bake mid-recipe to detect texture, colour &amp; consistency issues.</p>
+          <!-- STEP 2: QUANTITY, DIETARY NEEDS & AVAILABLE INGREDIENTS -->
+          <section id="view-configure" class="view" aria-labelledby="config-heading" hidden>
+            <div class="section-header with-back">
+              <button class="btn-ghost" id="btn-back-select" type="button">← Return to Plates</button>
+              <div class="header-with-art">
+                <img id="config-dessert-art" class="header-watercolor" alt="" hidden />
+                <div>
+                  <h2 id="config-heading">Customize Your <span id="selected-dessert-name">Dessert</span></h2>
+                  <p>Inscribe your batch measure, dietary path, and available pantry offerings.</p>
+                </div>
               </div>
-              <span class="model-status" id="model-status">
-                <span class="dot"></span> CV Model Ready
-              </span>
             </div>
 
-            <!-- Current Stage Selector for better CV context -->
-            <div class="stage-bar">
-              <label for="scan-stage-select">Current stage:</label>
-              <select id="scan-stage-select">
-                <option value="mixing">Dry &amp; Wet Mixing</option>
-                <option value="batter">Final Batter / Dough</option>
-                <option value="baking">Mid-Bake / Oven Check</option>
-                <option value="finished">Finished Dessert</option>
-              </select>
-            </div>
+            <div class="config-grid">
+              <!-- Left column: Quantity & Dietary Mode -->
+              <div class="card">
+                <h3 class="card-title"><span class="rubric-num">१.</span> How much are you making?</h3>
+                <div class="quantity-control">
+                  <div class="preset-group" id="quantity-presets" role="radiogroup" aria-label="Batch size">
+                    <!-- Populated by app.js -->
+                  </div>
+                  <div class="custom-qty">
+                    <label for="qty-multiplier">Scale multiplier:</label>
+                    <div class="stepper">
+                      <button type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+                      <input type="number" id="qty-multiplier" min="0.5" max="4" step="0.5" value="1" />
+                      <button type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+                    </div>
+                    <span class="qty-unit" id="qty-yield-label">12 servings</span>
+                  </div>
+                </div>
 
-            <!-- Camera / Image Viewport -->
-            <div class="camera-viewport" id="camera-viewport">
-              <video id="camera-video" autoplay playsinline muted hidden></video>
-              <img id="preview-image" alt="Uploaded dessert prep preview" hidden />
-              <canvas id="capture-canvas" hidden></canvas>
-
-              <div class="camera-placeholder" id="camera-placeholder">
-                <div class="placeholder-icon">📸</div>
-                <p>Start your camera or upload a photo of your bowl/tray</p>
-                <div class="camera-cta-row">
-                  <button type="button" class="btn-primary" id="btn-start-camera">Enable Camera</button>
-                  <label class="btn-secondary upload-label">
-                    Upload Photo
-                    <input type="file" id="photo-upload" accept="image/*" hidden />
+                <h3 class="card-title spaced-top"><span class="rubric-num">२.</span> Recipe Style / Dietary Need</h3>
+                <div class="diet-options" id="diet-options" role="radiogroup" aria-label="Recipe dietary style">
+                  <label class="diet-card selected">
+                    <input type="radio" name="diet" value="classic" checked />
+                    <span class="diet-emoji">🥚</span>
+                    <span class="diet-name">Classic (With Egg)</span>
+                    <span class="diet-desc">Traditional rich texture &amp; structure</span>
+                  </label>
+                  <label class="diet-card">
+                    <input type="radio" name="diet" value="eggless" />
+                    <span class="diet-emoji">🌱</span>
+                    <span class="diet-name">Eggless</span>
+                    <span class="diet-desc">Uses yogurt, milk, or flax binder</span>
+                  </label>
+                  <label class="diet-card">
+                    <input type="radio" name="diet" value="protein" />
+                    <span class="diet-emoji">💪</span>
+                    <span class="diet-name">High-Protein</span>
+                    <span class="diet-desc">Boosted with whey/plant protein &amp; Greek yogurt</span>
+                  </label>
+                  <label class="diet-card">
+                    <input type="radio" name="diet" value="vegan" />
+                    <span class="diet-emoji">🥥</span>
+                    <span class="diet-name">Vegan / Dairy-Free</span>
+                    <span class="diet-desc">Plant butter, oat/almond milk &amp; egg-free</span>
                   </label>
                 </div>
               </div>
 
-              <div class="scan-overlay" id="scan-overlay" hidden>
-                <div class="scan-line"></div>
-                <span>Analyzing texture, colour &amp; consistency…</span>
-              </div>
-            </div>
-
-            <!-- Camera Controls -->
-            <div class="scanner-controls">
-              <button type="button" class="btn-primary btn-scan" id="btn-scan-now" disabled>
-                🔍 Scan &amp; Diagnose Now
-              </button>
-              <button type="button" class="btn-secondary" id="btn-stop-camera" hidden>Stop Camera</button>
-              <button type="button" class="btn-ghost" id="btn-demo-scan" title="Test the UI with a simulated mistake">
-                ⚡ Simulate Mistake Scan
-              </button>
-            </div>
-
-            <!-- Analysis Results: Texture, Colour, Consistency + Instant Correction & Reminders -->
-            <div class="diagnosis-card" id="diagnosis-card" hidden>
-              <div class="diagnosis-header">
-                <span class="severity-badge" id="diagnosis-severity">Issue Detected</span>
-                <span class="confidence-text" id="diagnosis-confidence">92% confidence</span>
-              </div>
-
-              <h4 id="diagnosis-title">Dough looks overly dry &amp; pale</h4>
-              <p class="diagnosis-detail" id="diagnosis-detail"></p>
-
-              <!-- 3 CV Metrics -->
-              <div class="metrics-grid">
-                <div class="metric-box">
-                  <span class="metric-label">Texture</span>
-                  <strong class="metric-value" id="metric-texture">Crumbly</strong>
+              <!-- Right column: Ingredients You Have -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3 class="card-title"><span class="rubric-num">३.</span> What ingredients do you have?</h3>
+                  <button type="button" class="btn-link" id="btn-toggle-all-ingredients">Uncheck all</button>
                 </div>
-                <div class="metric-box">
-                  <span class="metric-label">Colour</span>
-                  <strong class="metric-value" id="metric-colour">Too Pale</strong>
-                </div>
-                <div class="metric-box">
-                  <span class="metric-label">Consistency</span>
-                  <strong class="metric-value" id="metric-consistency">Under-hydrated</strong>
-                </div>
-              </div>
+                <p class="card-hint">Uncheck anything missing from your kitchen — the manuscript will prescribe wise substitutions.</p>
 
-              <!-- Instant Correction -->
-              <div class="correction-box">
-                <strong>✅ Instant Correction</strong>
-                <p id="diagnosis-correction"></p>
-              </div>
-
-              <!-- Forgot an ingredient? Reminders -->
-              <div class="reminder-box">
-                <strong>🔔 Quick Ingredient Check — Did you add these?</strong>
-                <div class="reminder-chips" id="reminder-chips">
+                <ul class="ingredient-checklist" id="pantry-checklist">
                   <!-- Populated by app.js -->
+                </ul>
+
+                <div class="swap-preview" id="swap-preview" hidden>
+                  <strong>॥ Prescribed Substitutions ॥</strong>
+                  <ul id="swap-list"></ul>
+                </div>
+
+                <div class="config-actions">
+                  <button type="button" class="btn-primary btn-large" id="btn-generate-recipe">
+                    Inscribe Tailored Recipe →
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </main>
+          </section>
+
+          <!-- STEP 3: RECIPE + LIVE CAMERA PREP SCANNER -->
+          <section id="view-bake" class="view" aria-labelledby="bake-heading" hidden>
+            <div class="section-header with-back">
+              <button type="button" class="btn-ghost" id="btn-back-config">← Adjust Needs &amp; Pantry</button>
+              <div class="header-with-art">
+                <img id="bake-dessert-art" class="header-watercolor" alt="" hidden />
+                <div>
+                  <h2 id="bake-heading">
+                    <span id="recipe-title">Chocolate Chip Cookies</span>
+                    <span class="badge" id="recipe-mode-badge">Classic</span>
+                    <span class="badge badge-soft" id="recipe-yield-badge">12 cookies</span>
+                  </h2>
+                  <p id="recipe-summary">Follow the verses below and consult the vision oracle anytime for instant correction.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bake-workspace">
+              <!-- Left Folio: Generated Recipe & Interactive Steps -->
+              <div class="recipe-panel card">
+                <div class="recipe-subtabs" role="tablist">
+                  <button class="subtab-btn active" data-subtab="steps" role="tab" aria-selected="true">Preparation Verses</button>
+                  <button class="subtab-btn" data-subtab="ingredients" role="tab" aria-selected="false">Measures &amp; Swaps</button>
+                </div>
+
+                <div id="subtab-steps" class="subtab-panel active">
+                  <ol class="recipe-steps" id="recipe-steps-list">
+                    <!-- Populated by app.js -->
+                  </ol>
+                </div>
+
+                <div id="subtab-ingredients" class="subtab-panel" hidden>
+                  <ul class="scaled-ingredients" id="scaled-ingredients-list">
+                    <!-- Populated by app.js -->
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Right Folio: Camera Scanner & Mistake Detection Engine -->
+              <div class="scanner-panel card">
+                <div class="scanner-header">
+                  <div>
+                    <h3 class="card-title"><span class="rubric-num">◉</span> Live Vision Oracle</h3>
+                    <p class="card-hint">Hold your batter, dough, or bake before the lens to inspect texture, colour &amp; consistency.</p>
+                  </div>
+                  <span class="model-status" id="model-status">
+                    <span class="dot"></span> Oracle Ready
+                  </span>
+                </div>
+
+                <!-- Current Stage Selector for better CV context -->
+                <div class="stage-bar">
+                  <label for="scan-stage-select">Prep Stage:</label>
+                  <select id="scan-stage-select">
+                    <option value="mixing">Dry &amp; Wet Mixing</option>
+                    <option value="batter">Final Batter / Dough</option>
+                    <option value="baking">Mid-Bake / Oven Check</option>
+                    <option value="finished">Finished Dessert</option>
+                  </select>
+                </div>
+
+                <!-- Camera / Image Viewport -->
+                <div class="camera-viewport" id="camera-viewport">
+                  <video id="camera-video" autoplay playsinline muted hidden></video>
+                  <img id="preview-image" alt="Uploaded dessert prep preview" hidden />
+                  <canvas id="capture-canvas" hidden></canvas>
+
+                  <div class="camera-placeholder" id="camera-placeholder">
+                    <div class="placeholder-icon">👁</div>
+                    <p>Open your camera or offer a portrait of your bowl or tray</p>
+                    <div class="camera-cta-row">
+                      <button type="button" class="btn-primary" id="btn-start-camera">Enable Camera</button>
+                      <label class="btn-secondary upload-label">
+                        Upload Photo
+                        <input type="file" id="photo-upload" accept="image/*" hidden />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="scan-overlay" id="scan-overlay" hidden>
+                    <div class="scan-line"></div>
+                    <span>Inspecting texture, colour &amp; consistency…</span>
+                  </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="scanner-controls">
+                  <button type="button" class="btn-primary btn-scan" id="btn-scan-now" disabled>
+                    Inspect &amp; Diagnose Now
+                  </button>
+                  <button type="button" class="btn-secondary" id="btn-stop-camera" hidden>Stop Camera</button>
+                  <button type="button" class="btn-ghost" id="btn-demo-scan" title="Test the UI with a simulated mistake">
+                    ✦ Simulate Mistake Scan
+                  </button>
+                </div>
+
+                <!-- Analysis Results: Texture, Colour, Consistency + Instant Correction & Reminders -->
+                <div class="diagnosis-card" id="diagnosis-card" hidden>
+                  <div class="diagnosis-header">
+                    <span class="severity-badge" id="diagnosis-severity">Issue Detected</span>
+                    <span class="confidence-text" id="diagnosis-confidence">92% certainty</span>
+                  </div>
+
+                  <h4 id="diagnosis-title">Dough looks overly dry &amp; pale</h4>
+                  <p class="diagnosis-detail" id="diagnosis-detail"></p>
+
+                  <!-- 3 CV Metrics -->
+                  <div class="metrics-grid">
+                    <div class="metric-box">
+                      <span class="metric-label">Texture</span>
+                      <strong class="metric-value" id="metric-texture">Crumbly</strong>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Colour</span>
+                      <strong class="metric-value" id="metric-colour">Too Pale</strong>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Consistency</span>
+                      <strong class="metric-value" id="metric-consistency">Under-hydrated</strong>
+                    </div>
+                  </div>
+
+                  <!-- Instant Correction -->
+                  <div class="correction-box">
+                    <strong>॥ Instant Remedy ॥</strong>
+                    <p id="diagnosis-correction"></p>
+                  </div>
+
+                  <!-- Forgot an ingredient? Reminders -->
+                  <div class="reminder-box">
+                    <strong>॥ Did You Remember These? ॥</strong>
+                    <div class="reminder-chips" id="reminder-chips">
+                      <!-- Populated by app.js -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="folio-footer" aria-hidden="true">
+          <span>॥ शुभं भवतु • May Every Bake Rise True ॥</span>
+        </footer>
+      </div>
+    </div>
   </div>
 
   <script src="recipes.js"></script>
