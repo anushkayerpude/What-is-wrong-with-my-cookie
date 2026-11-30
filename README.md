@@ -16,16 +16,3 @@
 - **🥣 Made to Craving:** Scale batch size (`0.5×`–`4×`), choose **Classic (Egg)**, **Eggless**, **High-Protein**, or **Vegan**, and uncheck missing ingredients for instant smart swaps.
 - **📷 Live Prep Oracle:** Snap or stream your bowl/tray mid-recipe to catch **texture**, **colour**, and **consistency** mistakes with instant fixes and *"Did you add sugar?"* reminders.
 
----
-
-### 🍫 Quick Taste (Run Locally)
-
-```sh
-python3 -m http.server 8000
-```
-Open `http://localhost:8000` in your browser.
-
----
-
-### 🔌 Plug In Your Trained Model
-Swap the simulated inference in `analyzeDessertFrame()` inside [`app.js`](app.js) with your CV model API endpoint.
