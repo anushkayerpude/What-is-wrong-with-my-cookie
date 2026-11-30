@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="236" rx="135" ry="26" fill="#cbb38e" fill-opacity="0.55" stroke="#8c6d46" stroke-width="1.5" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Stack of 4 golden pancakes -->
+    <ellipse cx="200" cy="216" rx="95" ry="22" fill="#c98638" fill-opacity="0.9" />
+    <ellipse cx="200" cy="192" rx="92" ry="21" fill="#d69644" fill-opacity="0.92" />
+    <ellipse cx="200" cy="168" rx="88" ry="20" fill="#df9f4c" fill-opacity="0.92" />
+    <ellipse cx="200" cy="144" rx="84" ry="19" fill="#e6ad5a" fill-opacity="0.94" />
+    <!-- Honey/syrup drip -->
+    <path d="M150 140 Q200 128 245 142 Q256 154 242 182 Q234 156 218 178 Q210 154 184 188 Q174 156 155 170 Z" fill="#b45a18" fill-opacity="0.72" />
+    <!-- Butter pat & berries -->
+    <rect x="184" y="128" width="28" height="14" rx="2" fill="#f7df8d" fill-opacity="0.92" />
+    <circle cx="166" cy="134" r="9" fill="#9e2b1f" fill-opacity="0.88" />
+    <circle cx="222" cy="136" r="8" fill="#4c2e59" fill-opacity="0.86" />
+  </g>
+</svg>
