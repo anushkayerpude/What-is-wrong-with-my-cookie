@@ -91,7 +91,16 @@ function renderDesserts() {
     .map(
       (d) => `
       <button type="button" class="dessert-card" data-id="${d.id}" role="listitem">
-        <span class="dessert-emoji" aria-hidden="true">${d.emoji}</span>
+        <div class="watercolor-frame">
+          <img
+            class="watercolor-img"
+            src="${d.image}"
+            alt="Watercolor painting of ${d.name}"
+            loading="lazy"
+            onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+          />
+          <span class="watercolor-fallback" aria-hidden="true" hidden>${d.emoji}</span>
+        </div>
         <h3>${d.name}</h3>
         <p>${d.description}</p>
         <div class="dessert-meta">
@@ -134,7 +143,13 @@ function selectDessert(dessert) {
   navPills.configure.disabled = false;
   navPills.bake.disabled = true;
 
-  selectedDessertName.textContent = `${dessert.emoji} ${dessert.name}`;
+  selectedDessertName.textContent = `${dessert.name}`;
+  const configArt = document.getElementById("config-dessert-art");
+  if (configArt) {
+    configArt.src = dessert.image;
+    configArt.alt = `Watercolor painting of ${dessert.name}`;
+    configArt.hidden = false;
+  }
   renderQuantityControls();
   renderPantryChecklist();
   updateSwapPreview();
@@ -269,7 +284,13 @@ function generateRecipeView() {
   const dietRule = DIET_RULES[state.diet];
   const yieldCount = Math.max(1, Math.round(d.baseYield * state.multiplier));
 
-  recipeTitle.textContent = `${d.emoji} ${d.name}`;
+  recipeTitle.textContent = `${d.name}`;
+  const bakeArt = document.getElementById("bake-dessert-art");
+  if (bakeArt) {
+    bakeArt.src = d.image;
+    bakeArt.alt = `Watercolor painting of ${d.name}`;
+    bakeArt.hidden = false;
+  }
   recipeModeBadge.textContent = dietRule.label;
   recipeYieldBadge.textContent = `${yieldCount} ${d.unit}`;
   recipeSummary.textContent = `${dietRule.note} Scan your bowl or tray anytime for instant CV feedback.`;
