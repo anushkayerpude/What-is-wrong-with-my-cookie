@@ -1,0 +1,515 @@
+// Application state & UI controller for What Is Wrong With My Cookie?
+
+const state = {
+  category: "all",
+  selectedDessert: null,
+  multiplier: 1,
+  diet: "classic",
+  availableIngredients: new Set(),
+  cameraStream: null,
+  hasUploadedImage: false,
+};
+
+// DOM Elements
+const views = {
+  select: document.getElementById("view-select"),
+  configure: document.getElementById("view-configure"),
+  bake: document.getElementById("view-bake"),
+};
+
+const navPills = {
+  select: document.getElementById("nav-select"),
+  configure: document.getElementById("nav-configure"),
+  bake: document.getElementById("nav-bake"),
+};
+
+const dessertGrid = document.getElementById("dessert-grid");
+const tabButtons = document.querySelectorAll(".tab-btn");
+
+// Step 2 elements
+const selectedDessertName = document.getElementById("selected-dessert-name");
+const quantityPresets = document.getElementById("quantity-presets");
+const qtyMultiplierInput = document.getElementById("qty-multiplier");
+const qtyYieldLabel = document.getElementById("qty-yield-label");
+const dietOptions = document.getElementById("diet-options");
+const pantryChecklist = document.getElementById("pantry-checklist");
+const swapPreview = document.getElementById("swap-preview");
+const swapList = document.getElementById("swap-list");
+
+// Step 3 elements
+const recipeTitle = document.getElementById("recipe-title");
+const recipeModeBadge = document.getElementById("recipe-mode-badge");
+const recipeYieldBadge = document.getElementById("recipe-yield-badge");
+const recipeSummary = document.getElementById("recipe-summary");
+const recipeStepsList = document.getElementById("recipe-steps-list");
+const scaledIngredientsList = document.getElementById("scaled-ingredients-list");
+
+// Scanner elements
+const cameraVideo = document.getElementById("camera-video");
+const previewImage = document.getElementById("preview-image");
+const captureCanvas = document.getElementById("capture-canvas");
+const cameraPlaceholder = document.getElementById("camera-placeholder");
+const scanOverlay = document.getElementById("scan-overlay");
+const btnStartCamera = document.getElementById("btn-start-camera");
+const btnStopCamera = document.getElementById("btn-stop-camera");
+const btnScanNow = document.getElementById("btn-scan-now");
+const btnDemoScan = document.getElementById("btn-demo-scan");
+const photoUpload = document.getElementById("photo-upload");
+const scanStageSelect = document.getElementById("scan-stage-select");
+const diagnosisCard = document.getElementById("diagnosis-card");
+
+// ---------- Navigation ----------
+function showView(stepKey) {
+  Object.entries(views).forEach(([key, el]) => {
+    const isTarget = key === stepKey;
+    el.hidden = !isTarget;
+    el.classList.toggle("active", isTarget);
+    navPills[key].classList.toggle("active", isTarget);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navPills.select.addEventListener("click", () => showView("select"));
+navPills.configure.addEventListener("click", () => {
+  if (state.selectedDessert) showView("configure");
+});
+navPills.bake.addEventListener("click", () => {
+  if (state.selectedDessert) showView("bake");
+});
+
+document.getElementById("btn-back-select").addEventListener("click", () => showView("select"));
+document.getElementById("btn-back-config").addEventListener("click", () => showView("configure"));
+
+// ---------- Step 1: Dessert Tabs & Grid ----------
+function renderDesserts() {
+  const filtered =
+    state.category === "all"
+      ? DESSERTS
+      : DESSERTS.filter((d) => d.category === state.category);
+
+  dessertGrid.innerHTML = filtered
+    .map(
+      (d) => `
+      <button type="button" class="dessert-card" data-id="${d.id}" role="listitem">
+        <span class="dessert-emoji" aria-hidden="true">${d.emoji}</span>
+        <h3>${d.name}</h3>
+        <p>${d.description}</p>
+        <div class="dessert-meta">
+          <span>${d.baseYield} ${d.unit}</span>
+          <span>⏱ ${d.prepTime}</span>
+        </div>
+      </button>
+    `
+    )
+    .join("");
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    tabButtons.forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    state.category = btn.dataset.category;
+    renderDesserts();
+  });
+});
+
+dessertGrid.addEventListener("click", (e) => {
+  const card = e.target.closest(".dessert-card");
+  if (!card) return;
+  const dessert = DESSERTS.find((d) => d.id === card.dataset.id);
+  if (!dessert) return;
+  selectDessert(dessert);
+});
+
+// ---------- Step 2: Configure Quantity, Diet & Pantry ----------
+function selectDessert(dessert) {
+  state.selectedDessert = dessert;
+  state.multiplier = 1;
+  state.availableIngredients = new Set(dessert.ingredients.map((i) => i.id));
+
+  navPills.configure.disabled = false;
+  navPills.bake.disabled = true;
+
+  selectedDessertName.textContent = `${dessert.emoji} ${dessert.name}`;
+  renderQuantityControls();
+  renderPantryChecklist();
+  updateSwapPreview();
+  showView("configure");
+}
+
+function renderQuantityControls() {
+  const d = state.selectedDessert;
+  qtyMultiplierInput.value = state.multiplier;
+  updateYieldLabel();
+
+  quantityPresets.innerHTML = d.presets
+    .map(
+      (p) => `
+      <button type="button" class="preset-btn ${p.mult === state.multiplier ? "active" : ""}" data-mult="${p.mult}">
+        ${p.label}
+      </button>
+    `
+    )
+    .join("");
+}
+
+function updateYieldLabel() {
+  const d = state.selectedDessert;
+  const count = Math.max(1, Math.round(d.baseYield * state.multiplier));
+  qtyYieldLabel.textContent = `${count} ${d.unit}`;
+}
+
+quantityPresets.addEventListener("click", (e) => {
+  const btn = e.target.closest(".preset-btn");
+  if (!btn) return;
+  state.multiplier = parseFloat(btn.dataset.mult);
+  renderQuantityControls();
+});
+
+document.getElementById("qty-minus").addEventListener("click", () => {
+  state.multiplier = Math.max(0.5, +(state.multiplier - 0.5).toFixed(1));
+  renderQuantityControls();
+});
+
+document.getElementById("qty-plus").addEventListener("click", () => {
+  state.multiplier = Math.min(4, +(state.multiplier + 0.5).toFixed(1));
+  renderQuantityControls();
+});
+
+qtyMultiplierInput.addEventListener("change", () => {
+  const val = parseFloat(qtyMultiplierInput.value) || 1;
+  state.multiplier = Math.min(4, Math.max(0.5, val));
+  renderQuantityControls();
+});
+
+// Dietary radio cards
+dietOptions.addEventListener("change", (e) => {
+  if (e.target.name !== "diet") return;
+  state.diet = e.target.value;
+  dietOptions.querySelectorAll(".diet-card").forEach((card) => {
+    card.classList.toggle("selected", card.querySelector("input").checked);
+  });
+});
+
+// Pantry checklist
+function renderPantryChecklist() {
+  const d = state.selectedDessert;
+  pantryChecklist.innerHTML = d.ingredients
+    .map((ing) => {
+      const checked = state.availableIngredients.has(ing.id) ? "checked" : "";
+      return `
+        <li class="pantry-item">
+          <label>
+            <input type="checkbox" data-ing-id="${ing.id}" ${checked} />
+            <span>${ing.name}</span>
+          </label>
+        </li>
+      `;
+    })
+    .join("");
+}
+
+pantryChecklist.addEventListener("change", (e) => {
+  const cb = e.target;
+  if (!cb.dataset.ingId) return;
+  if (cb.checked) {
+    state.availableIngredients.add(cb.dataset.ingId);
+  } else {
+    state.availableIngredients.delete(cb.dataset.ingId);
+  }
+  updateSwapPreview();
+});
+
+document.getElementById("btn-toggle-all-ingredients").addEventListener("click", (e) => {
+  const d = state.selectedDessert;
+  const allChecked = state.availableIngredients.size === d.ingredients.length;
+  if (allChecked) {
+    state.availableIngredients.clear();
+    e.target.textContent = "Check all";
+  } else {
+    d.ingredients.forEach((i) => state.availableIngredients.add(i.id));
+    e.target.textContent = "Uncheck all";
+  }
+  renderPantryChecklist();
+  updateSwapPreview();
+});
+
+function updateSwapPreview() {
+  const d = state.selectedDessert;
+  const missing = d.ingredients.filter((i) => !state.availableIngredients.has(i.id));
+  if (missing.length === 0) {
+    swapPreview.hidden = true;
+    swapList.innerHTML = "";
+    return;
+  }
+  swapPreview.hidden = false;
+  swapList.innerHTML = missing
+    .map((i) => `<li><strong>No ${i.name}:</strong> ${i.swap}</li>`)
+    .join("");
+}
+
+// ---------- Step 3: Recipe Generation ----------
+document.getElementById("btn-generate-recipe").addEventListener("click", () => {
+  generateRecipeView();
+  navPills.bake.disabled = false;
+  showView("bake");
+});
+
+function formatAmount(num) {
+  const rounded = Math.round(num * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function generateRecipeView() {
+  const d = state.selectedDessert;
+  const dietRule = DIET_RULES[state.diet];
+  const yieldCount = Math.max(1, Math.round(d.baseYield * state.multiplier));
+
+  recipeTitle.textContent = `${d.emoji} ${d.name}`;
+  recipeModeBadge.textContent = dietRule.label;
+  recipeYieldBadge.textContent = `${yieldCount} ${d.unit}`;
+  recipeSummary.textContent = `${dietRule.note} Scan your bowl or tray anytime for instant CV feedback.`;
+
+  // Build adapted + scaled ingredients
+  const adaptedIngredients = d.ingredients.map((ing) => {
+    const transformed = dietRule.transformIngredient(ing);
+    const isMissing = !state.availableIngredients.has(ing.id);
+    return {
+      ...transformed,
+      scaledAmount: formatAmount(transformed.amount * state.multiplier),
+      missingSwap: isMissing ? ing.swap : null,
+    };
+  });
+
+  if (dietRule.extraIngredients) {
+    dietRule.extraIngredients.forEach((extra) => {
+      adaptedIngredients.push({
+        ...extra,
+        scaledAmount: formatAmount(extra.amount * state.multiplier),
+        missingSwap: null,
+      });
+    });
+  }
+
+  scaledIngredientsList.innerHTML = adaptedIngredients
+    .map(
+      (ing) => `
+      <li>
+        <div>
+          <strong>${ing.name}</strong>
+          ${ing.swapNote ? `<div class="ing-swap">✨ ${ing.swapNote}</div>` : ""}
+          ${ing.missingSwap ? `<div class="ing-swap">🔁 Pantry swap: ${ing.missingSwap}</div>` : ""}
+        </div>
+        <span><strong>${ing.scaledAmount}</strong> ${ing.unit}</span>
+      </li>
+    `
+    )
+    .join("");
+
+  // Render steps
+  recipeStepsList.innerHTML = d.steps
+    .map(
+      (step, idx) => `
+      <li class="recipe-step-item">
+        <input type="checkbox" class="step-check" id="step-${idx}" />
+        <label class="step-body" for="step-${idx}">
+          <strong>Step ${idx + 1}: ${step.title}</strong>
+          <p>${step.text}</p>
+          <span class="visual-cue">${step.cue}</span>
+        </label>
+      </li>
+    `
+    )
+    .join("");
+
+  recipeStepsList.querySelectorAll(".step-check").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      cb.closest(".recipe-step-item").classList.toggle("done", cb.checked);
+    });
+  });
+
+  diagnosisCard.hidden = true;
+}
+
+// Recipe subtabs (Steps vs Ingredients)
+document.querySelectorAll(".subtab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".subtab-btn").forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+
+    const target = btn.dataset.subtab;
+    document.getElementById("subtab-steps").hidden = target !== "steps";
+    document.getElementById("subtab-ingredients").hidden = target !== "ingredients";
+  });
+});
+
+// ---------- Camera & CV Mistake Scanner ----------
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false,
+    });
+    state.cameraStream = stream;
+    state.hasUploadedImage = false;
+    cameraVideo.srcObject = stream;
+    cameraVideo.hidden = false;
+    previewImage.hidden = true;
+    cameraPlaceholder.hidden = true;
+    btnStopCamera.hidden = false;
+    btnScanNow.disabled = false;
+  } catch (err) {
+    alert(
+      "Could not access camera (" +
+        err.message +
+        "). You can still upload a photo or use 'Simulate Mistake Scan'."
+    );
+  }
+}
+
+function stopCamera() {
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach((t) => t.stop());
+    state.cameraStream = null;
+  }
+  cameraVideo.hidden = true;
+  btnStopCamera.hidden = true;
+  if (!state.hasUploadedImage) {
+    cameraPlaceholder.hidden = false;
+    btnScanNow.disabled = true;
+  }
+}
+
+btnStartCamera.addEventListener("click", startCamera);
+btnStopCamera.addEventListener("click", stopCamera);
+
+photoUpload.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  stopCamera();
+  const url = URL.createObjectURL(file);
+  previewImage.src = url;
+  previewImage.hidden = false;
+  cameraPlaceholder.hidden = true;
+  state.hasUploadedImage = true;
+  btnScanNow.disabled = false;
+});
+
+function captureCurrentFrame() {
+  const ctx = captureCanvas.getContext("2d");
+  if (state.cameraStream && !cameraVideo.hidden) {
+    captureCanvas.width = cameraVideo.videoWidth || 640;
+    captureCanvas.height = cameraVideo.videoHeight || 480;
+    ctx.drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+    return captureCanvas.toDataURL("image/jpeg", 0.85);
+  }
+  if (state.hasUploadedImage && !previewImage.hidden) {
+    captureCanvas.width = previewImage.naturalWidth || 640;
+    captureCanvas.height = previewImage.naturalHeight || 480;
+    ctx.drawImage(previewImage, 0, 0, captureCanvas.width, captureCanvas.height);
+    return captureCanvas.toDataURL("image/jpeg", 0.85);
+  }
+  return null;
+}
+
+/**
+ * CV Model Integration Hook
+ * Replace the simulated response below with a `fetch('/api/analyze', ...)` call
+ * to your trained dessert vision model when your backend is ready.
+ */
+async function analyzeDessertFrame(imageDataUrl, context) {
+  // Simulate model inference latency
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+
+  const dessert = context.dessert;
+  const stage = context.stage;
+  const diag = dessert.diagnostics[stage] || dessert.diagnostics.batter;
+
+  // Also check if user unchecked sugar or binder in pantry to surface smart reminders
+  const extraReminders = [...diag.reminders];
+  if (!state.availableIngredients.has("white_sugar") && !extraReminders.some((r) => r.toLowerCase().includes("sugar"))) {
+    extraReminders.unshift("Did you add your sugar substitute?");
+  }
+
+  return {
+    ...diag,
+    reminders: extraReminders,
+    analyzedFrame: Boolean(imageDataUrl),
+  };
+}
+
+async function runScan(isDemo = false) {
+  if (!state.selectedDessert) return;
+  const frame = isDemo ? null : captureCurrentFrame();
+  const stage = scanStageSelect.value;
+
+  scanOverlay.hidden = false;
+  btnScanNow.disabled = true;
+  btnDemoScan.disabled = true;
+
+  try {
+    const result = await analyzeDessertFrame(frame, {
+      dessert: state.selectedDessert,
+      stage,
+      diet: state.diet,
+    });
+    renderDiagnosis(result);
+  } finally {
+    scanOverlay.hidden = true;
+    btnDemoScan.disabled = false;
+    btnScanNow.disabled = !(state.cameraStream || state.hasUploadedImage);
+  }
+}
+
+function renderDiagnosis(result) {
+  diagnosisCard.hidden = false;
+
+  const sevEl = document.getElementById("diagnosis-severity");
+  sevEl.className = "severity-badge";
+  if (result.severity === "ok") {
+    sevEl.classList.add("ok");
+    sevEl.textContent = "Looks Good";
+  } else if (result.severity === "critical") {
+    sevEl.classList.add("critical");
+    sevEl.textContent = "Needs Immediate Fix";
+  } else {
+    sevEl.textContent = "Potential Mistake";
+  }
+
+  document.getElementById("diagnosis-confidence").textContent = `${result.confidence} confidence`;
+  document.getElementById("diagnosis-title").textContent = result.title;
+  document.getElementById("diagnosis-detail").textContent = result.detail;
+  document.getElementById("metric-texture").textContent = result.texture;
+  document.getElementById("metric-colour").textContent = result.colour;
+  document.getElementById("metric-consistency").textContent = result.consistency;
+  document.getElementById("diagnosis-correction").textContent = result.correction;
+
+  const chipsEl = document.getElementById("reminder-chips");
+  chipsEl.innerHTML = result.reminders
+    .map(
+      (text) => `<button type="button" class="reminder-chip">☐ ${text}</button>`
+    )
+    .join("");
+
+  chipsEl.querySelectorAll(".reminder-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const checked = chip.classList.toggle("checked");
+      const raw = chip.textContent.replace(/^[☐☑]\s*/, "");
+      chip.textContent = `${checked ? "☑" : "☐"} ${raw}`;
+    });
+  });
+}
+
+btnScanNow.addEventListener("click", () => runScan(false));
+btnDemoScan.addEventListener("click", () => runScan(true));
+
+// Initialize
+renderDesserts();
