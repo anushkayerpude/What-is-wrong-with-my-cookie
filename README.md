@@ -1,18 +1,20 @@
 <div align="center">
 
-<img src="assets/cookies.jpg" alt="Watercolor Chocolate Chip Cookies" width="260" />
-
 # 🍪 What Is Wrong With My Cookie?
 
-**Your sweet-tooth computer-vision baking companion.**  
-*Pick a dessert, tailor it to your pantry & goals, and scan mid-bake to rescue texture, colour, and consistency.*
+*An illuminated dessert scroll & computer-vision baking buddy.*  
+*Pick a sweet, bend it to your pantry, and scan mid-bowl before things crumble.*
+
+⸻ ❖ ⸻
 
 </div>
 
----
+<img align="right" src="assets/cookie-doodle.svg" width="165" alt="Hand-drawn watercolor cookie doodle" />
 
-### ✨ Sweet Features
-- **🧁 Desserts Only:** Cookies, Brownies, Sponge Cake, Muffins, Cheesecake, Mousse & Pancakes — illustrated on an aged Veda manuscript folio.
-- **🥣 Made to Craving:** Scale batch size (`0.5×`–`4×`), choose **Classic (Egg)**, **Eggless**, **High-Protein**, or **Vegan**, and uncheck missing ingredients for instant smart swaps.
-- **📷 Live Prep Oracle:** Snap or stream your bowl/tray mid-recipe to catch **texture**, **colour**, and **consistency** mistakes with instant fixes and *"Did you add sugar?"* reminders.
+### ✨ Inside the Scroll
 
+- **🧁 Strictly Sweet** — Cookies, brownies, sponge cake, muffins, cheesecake, mousse & pancakes painted on an old Veda folio.
+- **🥣 Baked Your Way** — Scale any batch (`0.5×`–`4×`), flip between **Classic**, **Eggless**, **High-Protein**, or **Vegan**, and swap missing ingredients on the fly.
+- **👁️ Mid-Bake Oracle** — Point your camera at the bowl or tray to spot **texture**, **colour**, and **consistency** slip-ups with instant fixes & *"did you add sugar?"* nudges.
+
+<br clear="right" />
