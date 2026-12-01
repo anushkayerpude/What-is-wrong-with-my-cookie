@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="25" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <g filter="url(#wc)">
+    <!-- Earthen clay matka / bowl -->
+    <path d="M104 148 Q200 174 296 148 L272 224 Q200 248 128 224 Z" fill="#9c5530" fill-opacity="0.9" stroke="#5e2e14" stroke-width="2" />
+    <!-- Saffron-tinted creamy kheer -->
+    <ellipse cx="200" cy="148" rx="92" ry="26" fill="#f7df9c" fill-opacity="0.96" />
+    <ellipse cx="200" cy="146" rx="68" ry="18" fill="#f2ca68" fill-opacity="0.48" />
+    <!-- Saffron strands, almond slivers & rose petals -->
+    <path d="M188 140 Q198 134 206 142" stroke="#b82c1a" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M210 148 Q220 144 226 152" stroke="#b82c1a" stroke-width="2" stroke-linecap="round" />
+    <ellipse cx="176" cy="146" rx="7" ry="3.5" fill="#6b9648" fill-opacity="0.88" />
+    <ellipse cx="226" cy="142" rx="8" ry="4" fill="#e8cfa2" stroke="#9e7844" stroke-width="1" />
+    <ellipse cx="196" cy="156" rx="7" ry="4" fill="#c44d58" fill-opacity="0.78" />
+  </g>
+</svg>

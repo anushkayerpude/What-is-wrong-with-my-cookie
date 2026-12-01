@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="17" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="232" rx="138" ry="24" fill="#cbb38e" fill-opacity="0.55" stroke="#8c6d46" stroke-width="1.5" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Waffle body -->
+    <polygon points="105,172 200,124 295,172 200,222" fill="#d9943f" fill-opacity="0.92" stroke="#8c5319" stroke-width="2" />
+    <polygon points="105,172 200,222 200,234 105,184" fill="#b47024" fill-opacity="0.9" />
+    <polygon points="295,172 200,222 200,234 295,184" fill="#9c5d1b" fill-opacity="0.9" />
+    <!-- Waffle grid pockets -->
+    <path d="M135 162 L215 204 M160 148 L240 190 M185 135 L265 177" stroke="#9e5e1c" stroke-width="3" stroke-opacity="0.55" />
+    <path d="M265 162 L185 204 M240 148 L160 190 M215 135 L135 177" stroke="#9e5e1c" stroke-width="3" stroke-opacity="0.55" />
+    <!-- Butter & berries -->
+    <rect x="184" y="150" width="32" height="16" rx="2" fill="#f7e194" fill-opacity="0.94" />
+    <circle cx="164" cy="156" r="9" fill="#9e2b1f" fill-opacity="0.88" />
+    <circle cx="228" cy="160" r="8" fill="#4e2e5c" fill-opacity="0.86" />
+  </g>
+</svg>
