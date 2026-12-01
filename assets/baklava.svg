@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs><filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="35" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5"/></filter></defs>
+  <rect width="400" height="300" fill="#efe0c2"/>
+  <ellipse cx="200" cy="228" rx="135" ry="22" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)"/>
+  <g filter="url(#wc)">
+    <polygon points="108,164 200,124 292,164 200,206" fill="#e0a94c" fill-opacity="0.94" stroke="#855215" stroke-width="1.8"/>
+    <polygon points="108,164 200,206 200,224 108,182" fill="#b87a24" fill-opacity="0.92"/>
+    <polygon points="292,164 200,206 200,224 292,182" fill="#9c6318" fill-opacity="0.92"/>
+    <circle cx="200" cy="162" r="14" fill="#6b9648" fill-opacity="0.88"/>
+    <circle cx="182" cy="168" r="6" fill="#527834" fill-opacity="0.85"/>
+    <circle cx="218" cy="166" r="6" fill="#527834" fill-opacity="0.85"/>
+  </g>
+</svg>

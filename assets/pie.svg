@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs><filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="31" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5"/></filter></defs>
+  <rect width="400" height="300" fill="#efe0c2"/>
+  <ellipse cx="200" cy="228" rx="140" ry="26" fill="#b8986b" fill-opacity="0.3" filter="url(#wc)"/>
+  <g filter="url(#wc)">
+    <ellipse cx="200" cy="184" rx="116" ry="44" fill="#c6823a" fill-opacity="0.92" stroke="#7d4a18" stroke-width="2"/>
+    <ellipse cx="200" cy="172" rx="102" ry="36" fill="#d99d4e" fill-opacity="0.94"/>
+    <path d="M115 168 L285 168 M132 150 L268 150 M132 190 L268 190 M155 138 L155 204 M200 134 L200 208 M245 138 L245 204" stroke="#b5702a" stroke-width="7" stroke-opacity="0.88" stroke-linecap="round"/>
+  </g>
+</svg>

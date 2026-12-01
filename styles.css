@@ -295,14 +295,40 @@ body {
   flex-shrink: 0;
 }
 
-/* Dessert Tabs */
+/* Search & Dessert Tabs */
+.catalog-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--border-soft);
+}
+
 .dessert-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 22px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--border-soft);
+}
+
+.search-wrap {
+  max-width: 420px;
+}
+
+.dessert-search {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1.5px solid var(--border-ink);
+  border-radius: 2px;
+  background: rgba(246, 232, 206, 0.72);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+}
+
+.dessert-search::placeholder {
+  color: var(--ink-muted);
+  font-style: italic;
 }
 
 .tab-btn {
