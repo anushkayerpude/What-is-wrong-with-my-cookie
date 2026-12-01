@@ -1,5 +1,5 @@
 :root {
-  --desk: #21140c;
+  --desk: #fbf7f2;
   --parchment-light: #f0dec0;
   --parchment: #e4c99b;
   --parchment-deep: #d4ad75;
@@ -29,7 +29,7 @@
 body {
   margin: 0;
   font-family: var(--font-body);
-  background: radial-gradient(circle at 50% 20%, #332015 0%, var(--desk) 75%);
+  background: var(--desk);
   color: var(--ink);
   line-height: 1.55;
   font-size: 17px;
@@ -47,7 +47,7 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 22px 26px;
-  filter: drop-shadow(0 24px 52px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 14px 28px rgba(43, 29, 22, 0.22));
 }
 
 /* Torn, ragged, aged palm-leaf / bhojpatra parchment layer */
