@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
-  <defs><filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="34" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5"/></filter></defs>
-  <rect width="400" height="300" fill="#efe0c2"/>
-  <ellipse cx="200" cy="224" rx="135" ry="22" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)"/>
-  <g filter="url(#wc)">
-    <path d="M88 188 Q125 118 200 112 Q275 118 312 188 Q272 204 242 184 Q200 202 158 184 Q128 204 88 188 Z" fill="#d8923e" fill-opacity="0.92" stroke="#7d4814" stroke-width="1.8"/>
-    <path d="M148 126 Q160 162 154 186 M252 126 Q240 162 246 186 M182 114 Q186 158 180 190 M218 114 Q214 158 220 190" stroke="#9c5a1a" stroke-width="2.5" stroke-opacity="0.65" fill="none"/>
-  </g>
-</svg>

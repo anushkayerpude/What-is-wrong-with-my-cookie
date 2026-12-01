@@ -2,7 +2,6 @@
 
 const state = {
   category: "all",
-  searchQuery: "",
   selectedDessert: null,
   multiplier: 1,
   diet: "classic",
@@ -26,7 +25,6 @@ const navPills = {
 
 const dessertGrid = document.getElementById("dessert-grid");
 const tabButtons = document.querySelectorAll(".tab-btn");
-const dessertSearch = document.getElementById("dessert-search");
 
 // Step 2 elements
 const selectedDessertName = document.getElementById("selected-dessert-name");
@@ -82,22 +80,12 @@ navPills.bake.addEventListener("click", () => {
 document.getElementById("btn-back-select").addEventListener("click", () => showView("select"));
 document.getElementById("btn-back-config").addEventListener("click", () => showView("configure"));
 
-// ---------- Step 1: Dessert Tabs, Search & Grid ----------
+// ---------- Step 1: Dessert Tabs & Grid ----------
 function renderDesserts() {
-  const q = state.searchQuery.trim().toLowerCase();
-  const filtered = DESSERTS.filter((d) => {
-    const matchesCat = state.category === "all" || d.category === state.category;
-    const matchesQuery =
-      !q ||
-      d.name.toLowerCase().includes(q) ||
-      d.description.toLowerCase().includes(q);
-    return matchesCat && matchesQuery;
-  });
-
-  if (filtered.length === 0) {
-    dessertGrid.innerHTML = `<p class="card-hint">No desserts matched "${q}". Try another sweet name or switch tabs.</p>`;
-    return;
-  }
+  const filtered =
+    state.category === "all"
+      ? DESSERTS
+      : DESSERTS.filter((d) => d.category === state.category);
 
   dessertGrid.innerHTML = filtered
     .map(
@@ -137,13 +125,6 @@ tabButtons.forEach((btn) => {
     renderDesserts();
   });
 });
-
-if (dessertSearch) {
-  dessertSearch.addEventListener("input", (e) => {
-    state.searchQuery = e.target.value;
-    renderDesserts();
-  });
-}
 
 dessertGrid.addEventListener("click", (e) => {
   const card = e.target.closest(".dessert-card");
