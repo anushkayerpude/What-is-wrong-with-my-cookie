@@ -1238,7 +1238,7 @@ function getPantryGroups(dessert, diet) {
     }
   });
 
-  // Add grouped fat alternatives right next to butter/oil
+  // Add grouped fat alternatives right next to butter/oil, then sugar alternatives right next to sugar
   if (hasFat) {
     if (diet !== "vegan") {
       pushUnique(0, { id: "alt_ghee", name: "Pure Ghee", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "g", swapNote: "Ghee (85% weight)", family: "fat", swap: "Use butter or neutral oil" });
@@ -1256,6 +1256,12 @@ function getPantryGroups(dessert, diet) {
     pushUnique(0, { id: "alt_sugarfree", name: "Sugar-Free / Stevia", amount: Math.max(10, Math.round(baseSugarAmt * 0.5)), unit: "g", swapNote: "Low-calorie sweetener", family: "sugar", swap: "Use monk fruit 1:1" });
     pushUnique(0, { id: "alt_maple", name: "Maple / Date Syrup", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Liquid sweetener", family: "sugar", swap: "Use honey or jaggery" });
   }
+
+  // Keep fats grouped together first, then sugars grouped together in Step 1
+  const step1Fats = groups[0].items.filter((i) => i.family === "fat");
+  const step1Sugars = groups[0].items.filter((i) => i.family === "sugar");
+  const step1Other = groups[0].items.filter((i) => i.family !== "fat" && i.family !== "sugar");
+  groups[0].items = [...step1Fats, ...step1Sugars, ...step1Other];
 
   // Add grouped binder & vegan milk alternatives in Step 2
   const hasBinder = dessert.ingredients.some((i) => i.role === "binder");
