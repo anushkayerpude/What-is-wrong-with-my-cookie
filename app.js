@@ -75,10 +75,23 @@ function showView(stepKey) {
 
 navPills.select.addEventListener("click", () => showView("select"));
 navPills.configure.addEventListener("click", () => {
-  if (state.selectedDessert) showView("configure");
+  if (!state.selectedDessert) {
+    selectDessert(DESSERTS[0]);
+    return;
+  }
+  showView("configure");
 });
 navPills.bake.addEventListener("click", () => {
-  if (state.selectedDessert) showView("bake");
+  if (!state.selectedDessert) {
+    state.selectedDessert = DESSERTS[0];
+    state.multiplier = 1;
+    state.availableIngredients = new Set();
+    selectedDessertName.textContent = state.selectedDessert.name;
+    renderQuantityControls();
+    renderPantryChecklist();
+  }
+  generateRecipeView();
+  showView("bake");
 });
 
 document.getElementById("btn-back-select").addEventListener("click", () => showView("select"));
@@ -146,7 +159,7 @@ function selectDessert(dessert) {
   state.availableIngredients = new Set();
 
   navPills.configure.disabled = false;
-  navPills.bake.disabled = true;
+  navPills.bake.disabled = false;
 
   selectedDessertName.textContent = `${dessert.name}`;
   const configArt = document.getElementById("config-dessert-art");
