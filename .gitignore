@@ -10,3 +10,6 @@ dataset/**/*.jpg
 dataset/**/*.jpeg
 dataset/**/*.png
 dataset/**/*.webp
+
+# Runtime auto-retrain counter
+training/retrain_state.json
