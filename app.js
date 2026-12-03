@@ -154,6 +154,8 @@ function selectDessert(dessert) {
   renderQuantityControls();
   renderPantryChecklist();
   updateSwapPreview();
+  const toggleBtn = document.getElementById("btn-toggle-all-ingredients");
+  if (toggleBtn) toggleBtn.textContent = "Uncheck all";
   showView("configure");
 }
 
@@ -382,6 +384,7 @@ async function startCamera() {
     });
     state.cameraStream = stream;
     state.hasUploadedImage = false;
+    photoUpload.value = "";
     cameraVideo.srcObject = stream;
     cameraVideo.hidden = false;
     previewImage.hidden = true;
@@ -417,6 +420,9 @@ photoUpload.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   stopCamera();
+  if (previewImage.src.startsWith("blob:")) {
+    URL.revokeObjectURL(previewImage.src);
+  }
   const url = URL.createObjectURL(file);
   previewImage.src = url;
   previewImage.hidden = false;

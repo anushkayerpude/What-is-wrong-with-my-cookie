@@ -60,6 +60,7 @@ class ModelManager:
         )
         self.model: nn.Module | None = None
         self.idx_to_class: dict[str, str] = {}
+        self.active_val_acc: float | None = None
         self.is_training = False
         self.last_train_status = "idle"
         self.load_model()
@@ -82,6 +83,7 @@ class ModelManager:
         with self.lock:
             self.model = model
             self.idx_to_class = idx_to_class
+            self.active_val_acc = ckpt.get("val_acc")
 
     def predict(self, img: Image.Image, dessert_id: str, stage: str) -> tuple[str, float]:
         with self.lock:
@@ -100,10 +102,12 @@ class ModelManager:
         candidate_idxs = exact_idxs or item_idxs or list(range(len(idx_to_class)))
 
         sub_logits = logits[candidate_idxs]
-        probs = torch.softmax(sub_logits, dim=0)
-        best_pos = int(probs.argmax().item())
+        sub_probs = torch.softmax(sub_logits, dim=0)
+        global_probs = torch.softmax(logits, dim=0)
+        best_pos = int(sub_probs.argmax().item())
         best_idx = candidate_idxs[best_pos]
-        confidence = float(probs[best_pos].item())
+        # Avoid artificial 100% confidence when only 1 class exists for a dessert/stage
+        confidence = float(global_probs[best_idx].item()) if len(candidate_idxs) == 1 else float(sub_probs[best_pos].item())
         return idx_to_class[str(best_idx)], confidence
 
 
@@ -121,12 +125,19 @@ def read_retrain_state() -> dict:
             return json.loads(STATE_PATH.read_text())
         except Exception:
             pass
-    return {"last_image_count": count_train_images(), "last_trained_at": None}
+    state = {"last_image_count": count_train_images(), "last_trained_at": None}
+    write_retrain_state(state)
+    return state
 
 
 def write_retrain_state(state: dict) -> None:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, indent=2))
+
+
+# Ensure retrain_state.json baseline is captured before any feedback images arrive
+if not STATE_PATH.exists():
+    write_retrain_state({"last_image_count": count_train_images(), "last_trained_at": None})
 
 
 def trigger_background_retrain() -> bool:
@@ -203,6 +214,7 @@ def analyze(req: AnalyzeRequest):
 
 @app.post("/api/feedback")
 def feedback(req: FeedbackRequest):
+    state = read_retrain_state()
     img = decode_base64_image(req.image)
     split = "val" if random.random() < 0.15 else "train"
     safe_cond = "".join(c for c in req.condition if c.isalnum() or c == "_") or "ideal"
@@ -211,7 +223,6 @@ def feedback(req: FeedbackRequest):
     out_path = out_dir / f"user_{int(time.time() * 1000)}.jpg"
     img.resize((224, 224), Image.LANCZOS).save(out_path, "JPEG", quality=92)
 
-    state = read_retrain_state()
     new_images = max(0, count_train_images() - int(state.get("last_image_count", 0)))
     triggered = False
     if new_images >= RETRAIN_THRESHOLD:
@@ -243,7 +254,7 @@ def retrain_status():
         "isTraining": manager.is_training,
         "lastTrainStatus": manager.last_train_status,
         "lastTrainedAt": state.get("last_trained_at"),
-        "activeValAcc": metrics.get("val_acc"),
+        "activeValAcc": metrics.get("val_acc", manager.active_val_acc),
         "numClasses": len(manager.idx_to_class),
     }
 

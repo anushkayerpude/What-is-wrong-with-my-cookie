@@ -30,7 +30,10 @@ class DessertStageDataset(Dataset):
         self.transform = transform
 
         discovered: list[tuple[Path, str]] = []
-        for img_path in sorted(split_dir.rglob("*.jpg")):
+        valid_exts = {".jpg", ".jpeg", ".png", ".webp"}
+        for img_path in sorted(split_dir.rglob("*")):
+            if img_path.suffix.lower() not in valid_exts:
+                continue
             # Expect relative path: <item>/<stage>/<condition>/<filename>.jpg
             rel = img_path.relative_to(split_dir)
             if len(rel.parts) < 4:
