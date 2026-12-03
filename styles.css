@@ -466,8 +466,22 @@ body {
 
 .config-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.72fr 1.28fr;
   gap: 20px;
+  align-items: start;
+}
+
+.config-grid > .card:first-child {
+  padding: 16px 18px;
+}
+
+.config-grid > .card:first-child .spaced-top {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.config-grid > .card:first-child .diet-card {
+  padding: 9px 10px;
 }
 
 /* Quantity Controls */
@@ -604,12 +618,13 @@ body {
   padding-bottom: 3px;
 }
 
-.ingredient-checklist {
+.ingredient-checklist,
+.pantry-groups ul {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 7px;
 }
 

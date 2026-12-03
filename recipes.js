@@ -1238,23 +1238,30 @@ function getPantryGroups(dessert, diet) {
     }
   });
 
-  // Add grouped fat alternatives right next to butter/oil, then sugar alternatives right next to sugar
+  // Add grouped fat alternatives right next to butter/oil
   if (hasFat) {
     if (diet !== "vegan") {
       pushUnique(0, { id: "alt_ghee", name: "Pure Ghee", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "g", swapNote: "Ghee (85% weight)", family: "fat", swap: "Use butter or neutral oil" });
     }
-    pushUnique(0, { id: "alt_oil", name: "Coconut / Neutral Oil", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "ml", swapNote: "Oil (85% volume)", family: "fat", swap: "Use melted butter or ghee" });
+    pushUnique(0, { id: "alt_coconut_oil", name: "Coconut Oil", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "ml", swapNote: "85% volume swap", family: "fat", swap: "Use neutral oil or butter" });
+    pushUnique(0, { id: "alt_neutral_oil", name: "Neutral Oil (Sunflower / Canola)", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "ml", swapNote: "85% volume swap", family: "fat", swap: "Use coconut oil or olive oil" });
+    pushUnique(0, { id: "alt_olive_oil", name: "Light Olive Oil", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "ml", swapNote: "85% volume swap", family: "fat", swap: "Use neutral oil" });
     if (diet !== "vegan") {
-      pushUnique(0, { id: "alt_vegan_butter", name: "Vegan Plant Butter", amount: baseFatAmt, unit: "g", swapNote: "Dairy-free butter", family: "fat", swap: "Use coconut oil" });
+      pushUnique(0, { id: "alt_vegan_butter", name: "Vegan Plant Butter", amount: baseFatAmt, unit: "g", swapNote: "Dairy-free 1:1 butter", family: "fat", swap: "Use coconut oil" });
     }
   }
 
   // Add grouped sweetener alternatives right next to sugar
   if (hasSugar) {
-    pushUnique(0, { id: "alt_monk_fruit", name: "Monk Fruit", amount: baseSugarAmt, unit: "g", swapNote: "1:1 zero-glycemic swap", family: "sugar", swap: "Use stevia or erythritol" });
-    pushUnique(0, { id: "alt_jaggery", name: "Jaggery (Gur)", amount: baseSugarAmt, unit: "g", swapNote: "Unrefined caramel sweetener", family: "sugar", swap: "Use brown or coconut sugar" });
+    pushUnique(0, { id: "alt_monk_fruit", name: "Monk Fruit (1:1)", amount: baseSugarAmt, unit: "g", swapNote: "Zero-glycemic 1:1 swap", family: "sugar", swap: "Use stevia or erythritol" });
+    pushUnique(0, { id: "alt_jaggery", name: "Jaggery (Gur)", amount: baseSugarAmt, unit: "g", swapNote: "Unrefined caramel sweetener", family: "sugar", swap: "Use coconut sugar" });
+    pushUnique(0, { id: "alt_coconut_sugar", name: "Coconut Sugar", amount: baseSugarAmt, unit: "g", swapNote: "Unrefined 1:1 brown swap", family: "sugar", swap: "Use jaggery or brown sugar" });
     pushUnique(0, { id: "alt_sugarfree", name: "Sugar-Free / Stevia", amount: Math.max(10, Math.round(baseSugarAmt * 0.5)), unit: "g", swapNote: "Low-calorie sweetener", family: "sugar", swap: "Use monk fruit 1:1" });
-    pushUnique(0, { id: "alt_maple", name: "Maple / Date Syrup", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Liquid sweetener", family: "sugar", swap: "Use honey or jaggery" });
+    pushUnique(0, { id: "alt_maple", name: "Maple Syrup", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Liquid sweetener (reduce milk 1 tbsp)", family: "sugar", swap: "Use date syrup" });
+    pushUnique(0, { id: "alt_date_syrup", name: "Date Syrup", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Fruit-based liquid sweetener", family: "sugar", swap: "Use maple syrup" });
+    if (diet !== "vegan") {
+      pushUnique(0, { id: "alt_honey", name: "Raw Honey", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Natural liquid sweetener", family: "sugar", swap: "Use maple syrup" });
+    }
   }
 
   // Keep fats grouped together first, then sugars grouped together in Step 1
@@ -1267,15 +1274,29 @@ function getPantryGroups(dessert, diet) {
   const hasBinder = dessert.ingredients.some((i) => i.role === "binder");
   if (hasBinder && diet === "eggless") {
     pushUnique(1, { id: "alt_flax_egg", name: "Flax Egg", amount: 1, unit: "flax egg", swapNote: "1 tbsp flax + 3 tbsp water", family: "binder", swap: "Use 60g applesauce" });
-    pushUnique(1, { id: "alt_applesauce", name: "Applesauce", amount: 60, unit: "g", swapNote: "Eggless fruit binder", family: "binder", swap: "Use 60g mashed banana" });
+    pushUnique(1, { id: "alt_chia_egg", name: "Chia Egg", amount: 1, unit: "chia egg", swapNote: "1 tbsp chia + 3 tbsp water", family: "binder", swap: "Use flax egg" });
+    pushUnique(1, { id: "alt_applesauce", name: "Unsweetened Applesauce", amount: 60, unit: "g", swapNote: "Eggless fruit binder", family: "binder", swap: "Use mashed banana" });
+    pushUnique(1, { id: "alt_banana", name: "Mashed Banana", amount: 60, unit: "g", swapNote: "Natural eggless binder", family: "binder", swap: "Use applesauce" });
   } else if (hasBinder && diet === "vegan") {
+    pushUnique(1, { id: "alt_chia_egg", name: "Chia Egg", amount: 1, unit: "chia egg", swapNote: "1 tbsp chia + 3 tbsp water", family: "binder", swap: "Use flax egg" });
     pushUnique(1, { id: "alt_aquafaba", name: "Aquafaba", amount: 45, unit: "ml", swapNote: "Whipped chickpea brine", family: "binder", swap: "Use flax egg" });
-    pushUnique(1, { id: "alt_applesauce", name: "Applesauce / Banana", amount: 60, unit: "g", swapNote: "Vegan fruit binder", family: "binder", swap: "Use flax egg" });
+    pushUnique(1, { id: "alt_applesauce", name: "Unsweetened Applesauce", amount: 60, unit: "g", swapNote: "Vegan fruit binder", family: "binder", swap: "Use mashed banana" });
+    pushUnique(1, { id: "alt_banana", name: "Mashed Banana", amount: 60, unit: "g", swapNote: "Vegan fruit binder", family: "binder", swap: "Use applesauce" });
+    pushUnique(1, { id: "alt_silken_tofu", name: "Blended Silken Tofu", amount: 60, unit: "g", swapNote: "High-protein vegan binder", family: "binder", swap: "Use flax egg" });
   }
 
-  if (hasMilk && diet !== "vegan") {
-    pushUnique(1, { id: "alt_vegan_milk", name: "Vegan Milk (Oat / Almond / Soy)", amount: baseMilkAmt, unit: "ml", swapNote: "Plant-based 1:1", family: "milk", swap: "Use dairy milk or coconut milk" });
+  if (hasMilk) {
+    pushUnique(1, { id: "alt_oat_milk", name: "Oat Milk (Vegan)", amount: baseMilkAmt, unit: "ml", swapNote: "Creamy vegan milk 1:1", family: "milk", swap: "Use almond or soy milk" });
+    pushUnique(1, { id: "alt_almond_milk", name: "Almond Milk (Vegan)", amount: baseMilkAmt, unit: "ml", swapNote: "Light vegan milk 1:1", family: "milk", swap: "Use oat milk" });
+    pushUnique(1, { id: "alt_soy_milk", name: "Soy Milk (Vegan)", amount: baseMilkAmt, unit: "ml", swapNote: "High-protein vegan milk 1:1", family: "milk", swap: "Use oat milk" });
+    pushUnique(1, { id: "alt_coconut_milk", name: "Coconut Milk (Vegan)", amount: baseMilkAmt, unit: "ml", swapNote: "Rich plant milk 1:1", family: "milk", swap: "Use oat milk" });
   }
+
+  // Keep binders grouped together, then milks, then aromatics in Step 2
+  const step2Binders = groups[1].items.filter((i) => i.family === "binder");
+  const step2Milks = groups[1].items.filter((i) => i.family === "milk");
+  const step2Other = groups[1].items.filter((i) => i.family !== "binder" && i.family !== "milk");
+  groups[1].items = [...step2Binders, ...step2Milks, ...step2Other];
 
   // Add protein extras & flour alternatives in Step 3
   if (dietRule.extraIngredients) {
@@ -1284,8 +1305,15 @@ function getPantryGroups(dessert, diet) {
     });
   }
   if (hasFlour) {
-    pushUnique(2, { id: "alt_oat_flour", name: "Oat / Almond Flour", amount: baseFlourAmt, unit: "g", swapNote: "Gluten-free / whole grain flour", family: "flour", swap: "Use all-purpose flour" });
+    pushUnique(2, { id: "alt_whole_wheat", name: "Whole Wheat / Atta", amount: baseFlourAmt, unit: "g", swapNote: "Whole grain flour 1:1", family: "flour", swap: "Use all-purpose flour" });
+    pushUnique(2, { id: "alt_oat_flour", name: "Oat Flour", amount: baseFlourAmt, unit: "g", swapNote: "Wholesome oat flour 1:1", family: "flour", swap: "Use almond flour" });
+    pushUnique(2, { id: "alt_almond_flour", name: "Almond Flour", amount: Math.round(baseFlourAmt * 1.1), unit: "g", swapNote: "Low-carb nutty flour", family: "flour", swap: "Use oat flour" });
+    pushUnique(2, { id: "alt_gf_flour", name: "1:1 Gluten-Free Flour", amount: baseFlourAmt, unit: "g", swapNote: "Gluten-free baking blend", family: "flour", swap: "Use oat flour" });
   }
+
+  const step3Flours = groups[2].items.filter((i) => i.family === "flour");
+  const step3Other = groups[2].items.filter((i) => i.family !== "flour");
+  groups[2].items = [...step3Flours, ...step3Other];
 
   return groups.filter((g) => g.items.length > 0);
 }
