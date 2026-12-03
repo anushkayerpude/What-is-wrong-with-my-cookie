@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="5" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="238" rx="132" ry="22" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Cupcake wrapper -->
+    <polygon points="135,162 265,162 246,232 154,232" fill="#e5d0ad" fill-opacity="0.92" stroke="#8c6d46" stroke-width="1.5" />
+    <path d="M158 162 L166 232 M182 162 L185 232 M218 162 L215 232 M242 162 L234 232" stroke="#8c6d46" stroke-opacity="0.4" stroke-width="2" />
+    <!-- Red velvet sponge rim -->
+    <ellipse cx="200" cy="160" rx="68" ry="18" fill="#8f2424" fill-opacity="0.94" />
+    <!-- Cream cheese frosting swirl -->
+    <ellipse cx="200" cy="144" rx="62" ry="20" fill="#fbf3e3" fill-opacity="0.95" />
+    <ellipse cx="200" cy="122" rx="46" ry="17" fill="#f7ebd4" fill-opacity="0.95" />
+    <path d="M172 108 Q200 72 225 104 Q208 118 172 108 Z" fill="#fbf3e3" fill-opacity="0.96" />
+    <!-- Red velvet crumbs on top -->
+    <circle cx="188" cy="112" r="3" fill="#8f2424" />
+    <circle cx="212" cy="126" r="2.5" fill="#8f2424" />
+    <circle cx="198" cy="98" r="2.5" fill="#8f2424" />
+  </g>
+</svg>

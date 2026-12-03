@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="238" rx="135" ry="24" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)" />
+  <!-- Back muffin -->
+  <g filter="url(#wc)">
+    <polygon points="195,145 285,145 272,216 208,216" fill="#7c5234" fill-opacity="0.82" />
+    <path d="M185 148 Q240 82 295 148 Q240 162 185 148 Z" fill="#522f1c" fill-opacity="0.92" />
+    <circle cx="225" cy="126" r="5" fill="#291409" />
+    <circle cx="255" cy="134" r="6" fill="#291409" />
+  </g>
+  <!-- Front muffin -->
+  <g filter="url(#wc)">
+    <polygon points="105,160 205,160 190,236 120,236" fill="#926341" fill-opacity="0.88" />
+    <path d="M122 160 L132 236 M145 160 L148 236 M168 160 L165 236 M188 160 L178 236" stroke="#5d3920" stroke-opacity="0.35" stroke-width="2" />
+    <path d="M94 162 Q155 88 216 162 Q155 178 94 162 Z" fill="#5d331d" fill-opacity="0.94" />
+    <path d="M112 135 Q150 105 186 125" stroke="#855032" stroke-opacity="0.45" stroke-width="8" fill="none" stroke-linecap="round" />
+    <circle cx="135" cy="136" r="6" fill="#251107" />
+    <circle cx="166" cy="128" r="5.5" fill="#251107" />
+    <circle cx="152" cy="150" r="6" fill="#251107" />
+    <circle cx="182" cy="146" r="5" fill="#251107" />
+  </g>
+</svg>

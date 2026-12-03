@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <radialGradient id="wash" cx="50%" cy="55%" r="48%">
+      <stop offset="0%" stop-color="#e9c88c" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#e9c88c" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="222" rx="135" ry="34" fill="url(#wash)" filter="url(#wc)" />
+  <ellipse cx="200" cy="216" rx="116" ry="24" fill="#d8c3a5" fill-opacity="0.55" stroke="#8c6d46" stroke-width="1.5" filter="url(#wc)" />
+  <!-- Sponge cake wedge -->
+  <g filter="url(#wc)">
+    <polygon points="105,195 292,165 292,205 105,215" fill="#e2b45d" fill-opacity="0.88" />
+    <polygon points="105,155 292,125 292,165 105,195" fill="#ebc576" fill-opacity="0.9" />
+    <!-- Cream filling & top frosting -->
+    <polygon points="105,155 292,125 235,98 98,132" fill="#fbf3e4" fill-opacity="0.92" />
+    <path d="M105 155 Q195 142 292 125 L292 135 Q195 152 105 165 Z" fill="#f7ead6" fill-opacity="0.9" />
+    <path d="M105 190 Q195 178 292 161 L292 169 Q195 186 105 198 Z" fill="#f4e3c8" fill-opacity="0.88" />
+    <!-- Shading washes -->
+    <polygon points="235,98 292,125 292,205 235,172" fill="#b8843b" fill-opacity="0.16" />
+    <!-- Berry garnish -->
+    <circle cx="195" cy="120" r="14" fill="#9e2b1f" fill-opacity="0.86" />
+    <circle cx="190" cy="115" r="4" fill="#e8998d" fill-opacity="0.65" />
+    <path d="M204 114 Q220 100 226 112 Q214 122 204 114 Z" fill="#4f7a44" fill-opacity="0.82" />
+  </g>
+</svg>

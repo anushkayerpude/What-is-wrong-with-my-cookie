@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="8" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="228" rx="138" ry="25" fill="#b8986b" fill-opacity="0.3" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Loaf body -->
+    <path d="M98 135 Q200 92 296 125 L296 196 Q200 218 98 202 Z" fill="#9a602e" fill-opacity="0.9" />
+    <!-- Front slice -->
+    <path d="M98 135 Q148 112 192 142 L192 212 Q145 220 98 202 Z" fill="#cfa062" fill-opacity="0.94" />
+    <path d="M98 135 Q145 106 192 142" stroke="#6b3e18" stroke-width="7" fill="none" stroke-linecap="round" />
+    <!-- Walnut chunks -->
+    <ellipse cx="132" cy="166" rx="8" ry="6" fill="#633a1b" fill-opacity="0.85" />
+    <ellipse cx="164" cy="182" rx="7" ry="5" fill="#633a1b" fill-opacity="0.85" />
+    <ellipse cx="148" cy="152" rx="6" ry="5" fill="#633a1b" fill-opacity="0.82" />
+    <!-- Banana coin garnish -->
+    <ellipse cx="240" cy="216" rx="22" ry="11" fill="#f2deb2" fill-opacity="0.92" stroke="#b89054" stroke-width="1.5" />
+  </g>
+</svg>

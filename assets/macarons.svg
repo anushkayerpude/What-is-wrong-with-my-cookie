@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="2" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="232" rx="135" ry="22" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Bottom macaron (lavender/berry) -->
+    <ellipse cx="165" cy="206" rx="68" ry="18" fill="#c96f85" fill-opacity="0.9" />
+    <rect x="98" y="191" width="134" height="14" rx="5" fill="#f7ead6" fill-opacity="0.92" />
+    <ellipse cx="165" cy="186" rx="68" ry="22" fill="#d98499" fill-opacity="0.92" />
+    <!-- Top tilted macaron (pistachio/rose) -->
+    <g transform="rotate(-10 235 140)">
+      <ellipse cx="235" cy="156" rx="62" ry="16" fill="#9e2b1f" fill-opacity="0.82" />
+      <rect x="174" y="142" width="122" height="13" rx="4" fill="#fbf2e0" fill-opacity="0.94" />
+      <ellipse cx="235" cy="136" rx="62" ry="20" fill="#b84236" fill-opacity="0.88" />
+    </g>
+    <!-- Berry & pistachio crumbs -->
+    <circle cx="110" cy="226" r="10" fill="#9e2b1f" fill-opacity="0.86" />
+    <circle cx="242" cy="222" r="8" fill="#7c9a5e" fill-opacity="0.8" />
+  </g>
+</svg>

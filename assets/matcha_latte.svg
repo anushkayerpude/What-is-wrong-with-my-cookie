@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs><filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="41" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="4"/></filter></defs>
+  <rect width="400" height="300" fill="#efe0c2"/>
+  <ellipse cx="200" cy="242" rx="95" ry="18" fill="#b8986b" fill-opacity="0.28" filter="url(#wc)"/>
+  <g filter="url(#wc)">
+    <!-- Tall glass -->
+    <polygon points="148,92 252,92 238,238 162,238" fill="#fbf4e6" fill-opacity="0.72" stroke="#785b3a" stroke-width="1.8"/>
+    <!-- Milk bottom layer -->
+    <polygon points="154,158 246,158 237,236 163,236" fill="#f7ebd2" fill-opacity="0.92"/>
+    <!-- Vibrant matcha green top layer -->
+    <polygon points="150,108 250,108 246,164 154,164" fill="#6f9c54" fill-opacity="0.88"/>
+    <ellipse cx="200" cy="108" rx="48" ry="10" fill="#8bb56e" fill-opacity="0.9"/>
+    <!-- Ice cubes -->
+    <rect x="172" y="114" width="22" height="20" rx="3" fill="#ffffff" fill-opacity="0.45" transform="rotate(-12 183 124)"/>
+    <rect x="204" y="120" width="20" height="19" rx="3" fill="#ffffff" fill-opacity="0.42" transform="rotate(15 214 130)"/>
+    <!-- Straw -->
+    <line x1="224" y1="62" x2="196" y2="215" stroke="#9e2b1f" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="#efe0c2" />
+  <ellipse cx="200" cy="226" rx="135" ry="26" fill="#cbb38e" fill-opacity="0.55" stroke="#8c6d46" stroke-width="1.5" filter="url(#wc)" />
+  <g filter="url(#wc)">
+    <!-- Espresso soaked ladyfinger base -->
+    <rect x="118" y="182" width="164" height="22" rx="4" fill="#5b341c" fill-opacity="0.9" />
+    <!-- Mascarpone layer -->
+    <rect x="118" y="156" width="164" height="26" rx="3" fill="#f8ecd4" fill-opacity="0.95" />
+    <!-- Second coffee layer -->
+    <rect x="118" y="136" width="164" height="20" rx="4" fill="#683d21" fill-opacity="0.9" />
+    <!-- Top mascarpone & cocoa dusting -->
+    <rect x="118" y="106" width="164" height="30" rx="4" fill="#fbf2df" fill-opacity="0.96" />
+    <path d="M118 108 Q200 98 282 108 L282 117 Q200 112 118 117 Z" fill="#4e2915" fill-opacity="0.92" />
+    <!-- Cocoa dust speckles -->
+    <circle cx="155" cy="100" r="3" fill="#4e2915" fill-opacity="0.6" />
+    <circle cx="215" cy="98" r="2.5" fill="#4e2915" fill-opacity="0.6" />
+    <circle cx="245" cy="103" r="3" fill="#4e2915" fill-opacity="0.6" />
+  </g>
+</svg>
