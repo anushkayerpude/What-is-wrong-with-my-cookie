@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261203" />
 </head>
 <body>
   <!-- SVG Filters for torn parchment edges & hand-ruled ink lines -->
@@ -258,10 +258,8 @@
                     <p>Open your camera or offer a portrait of your bowl or tray</p>
                     <div class="camera-cta-row">
                       <button type="button" class="btn-primary" id="btn-start-camera">Enable Camera</button>
-                      <label class="btn-secondary upload-label" for="photo-upload">
-                        Upload Photo
-                        <input type="file" id="photo-upload" accept="image/*" class="sr-only-input" />
-                      </label>
+                      <button type="button" class="btn-secondary" id="btn-upload-photo">Upload Photo</button>
+                      <input type="file" id="photo-upload" accept="image/*" style="display:none" />
                     </div>
                   </div>
 
@@ -350,7 +348,7 @@
     </div>
   </div>
 
-  <script src="recipes.js"></script>
-  <script src="app.js"></script>
+  <script src="recipes.js?v=20261203"></script>
+  <script src="app.js?v=20261203"></script>
 </body>
 </html>

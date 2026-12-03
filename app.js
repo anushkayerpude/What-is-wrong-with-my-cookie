@@ -53,6 +53,7 @@ const cameraPlaceholder = document.getElementById("camera-placeholder");
 const scanOverlay = document.getElementById("scan-overlay");
 const btnStartCamera = document.getElementById("btn-start-camera");
 const btnStopCamera = document.getElementById("btn-stop-camera");
+const btnUploadPhoto = document.getElementById("btn-upload-photo");
 const btnClearPhoto = document.getElementById("btn-clear-photo");
 const btnScanNow = document.getElementById("btn-scan-now");
 const btnDemoScan = document.getElementById("btn-demo-scan");
@@ -507,6 +508,7 @@ function clearUploadedPhoto() {
 btnStartCamera.addEventListener("click", startCamera);
 btnStopCamera.addEventListener("click", stopCamera);
 btnClearPhoto.addEventListener("click", clearUploadedPhoto);
+btnUploadPhoto?.addEventListener("click", () => photoUpload.click());
 
 photoUpload.addEventListener("change", (e) => {
   const file = e.target.files?.[0];

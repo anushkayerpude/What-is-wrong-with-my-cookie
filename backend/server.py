@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 import numpy as np
 from PIL import Image, ImageFilter
@@ -39,6 +39,14 @@ TRAIN_SCRIPT = ROOT / "training" / "train.py"
 RETRAIN_THRESHOLD = int(os.environ.get("RETRAIN_THRESHOLD", "10"))
 
 app = FastAPI(title="What Is Wrong With My Cookie? CV API")
+
+
+@app.middleware("http")
+async def disable_static_cache(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.endswith((".html", ".css", ".js")):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 INFER_TF = transforms.Compose([
     transforms.Resize((224, 224)),

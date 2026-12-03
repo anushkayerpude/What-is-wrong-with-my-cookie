@@ -969,7 +969,8 @@ body {
   gap: 10px;
 }
 
-.upload-label {
+.upload-label,
+#btn-upload-photo {
   position: relative;
   display: inline-flex;
   align-items: center;
