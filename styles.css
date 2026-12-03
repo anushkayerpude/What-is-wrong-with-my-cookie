@@ -588,6 +588,35 @@ body {
   color: var(--ink-muted);
 }
 
+/* Alternative Sweetener / Fat / Milk Bar */
+.alt-prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.alt-pref {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--vermilion);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.alt-pref select {
+  padding: 6px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border-ink);
+  background: rgba(246, 232, 206, 0.82);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
 /* Pantry Checklist */
 .ingredient-checklist {
   list-style: none;

@@ -167,7 +167,36 @@
                   <h3 class="card-title"><span class="rubric-num">३.</span> What ingredients do you have?</h3>
                   <button type="button" class="btn-link" id="btn-toggle-all-ingredients">Uncheck all</button>
                 </div>
-                <p class="card-hint">Uncheck anything missing from your kitchen — the manuscript will prescribe wise substitutions.</p>
+                <p class="card-hint">Ingredients update automatically for your recipe style. Uncheck anything missing for smart swaps.</p>
+
+                <!-- Alternative Ingredient Preferences (Monk Fruit, Jaggery, Ghee, Oil, Vegan Milk) -->
+                <div class="alt-prefs-grid">
+                  <label class="alt-pref">
+                    <span>Sweetener</span>
+                    <select id="pref-sweetener">
+                      <option value="standard">Standard Sugar</option>
+                      <option value="monk_fruit">Monk Fruit (1:1)</option>
+                      <option value="jaggery">Jaggery (Gur)</option>
+                      <option value="maple">Maple / Date Syrup</option>
+                    </select>
+                  </label>
+                  <label class="alt-pref">
+                    <span>Fat / Butter</span>
+                    <select id="pref-fat">
+                      <option value="standard">Standard (Butter)</option>
+                      <option value="ghee">Pure Ghee</option>
+                      <option value="oil">Coconut / Neutral Oil</option>
+                      <option value="vegan_butter">Vegan Plant Butter</option>
+                    </select>
+                  </label>
+                  <label class="alt-pref">
+                    <span>Milk / Cream</span>
+                    <select id="pref-milk">
+                      <option value="standard">Dairy Milk</option>
+                      <option value="vegan_milk">Vegan Milk (Oat / Almond)</option>
+                    </select>
+                  </label>
+                </div>
 
                 <ul class="ingredient-checklist" id="pantry-checklist">
                   <!-- Populated by app.js -->

@@ -5,6 +5,11 @@ const state = {
   selectedDessert: null,
   multiplier: 1,
   diet: "classic",
+  prefs: {
+    sweetener: "standard",
+    fat: "standard",
+    milk: "standard",
+  },
   availableIngredients: new Set(),
   cameraStream: null,
   hasUploadedImage: false,
@@ -139,7 +144,8 @@ dessertGrid.addEventListener("click", (e) => {
 function selectDessert(dessert) {
   state.selectedDessert = dessert;
   state.multiplier = 1;
-  state.availableIngredients = new Set(dessert.ingredients.map((i) => i.id));
+  const adapted = getAdaptedIngredients(dessert, state.diet, state.prefs);
+  state.availableIngredients = new Set(adapted.map((i) => i.id));
 
   navPills.configure.disabled = false;
   navPills.bake.disabled = true;
@@ -204,19 +210,54 @@ qtyMultiplierInput.addEventListener("change", () => {
   renderQuantityControls();
 });
 
-// Dietary radio cards
+// Dietary radio cards & Alternative Ingredient Preferences
+const prefSweetener = document.getElementById("pref-sweetener");
+const prefFat = document.getElementById("pref-fat");
+const prefMilk = document.getElementById("pref-milk");
+
+function syncDietAndPrefs() {
+  if (!state.selectedDessert) return;
+  const adapted = getAdaptedIngredients(state.selectedDessert, state.diet, state.prefs);
+  // Ensure any newly added diet ingredients (e.g., protein_powder) default to checked
+  adapted.forEach((ing) => {
+    if (!state.selectedDessert.ingredients.some((b) => b.id === ing.id)) {
+      state.availableIngredients.add(ing.id);
+    }
+  });
+  renderPantryChecklist();
+  updateSwapPreview();
+}
+
 dietOptions.addEventListener("change", (e) => {
   if (e.target.name !== "diet") return;
   state.diet = e.target.value;
   dietOptions.querySelectorAll(".diet-card").forEach((card) => {
     card.classList.toggle("selected", card.querySelector("input").checked);
   });
+
+  if (state.diet === "vegan") {
+    state.prefs.fat = "vegan_butter";
+    state.prefs.milk = "vegan_milk";
+    if (prefFat) prefFat.value = "vegan_butter";
+    if (prefMilk) prefMilk.value = "vegan_milk";
+  }
+  syncDietAndPrefs();
+});
+
+[prefSweetener, prefFat, prefMilk].forEach((sel) => {
+  sel?.addEventListener("change", () => {
+    state.prefs.sweetener = prefSweetener?.value || "standard";
+    state.prefs.fat = prefFat?.value || "standard";
+    state.prefs.milk = prefMilk?.value || "standard";
+    syncDietAndPrefs();
+  });
 });
 
 // Pantry checklist
 function renderPantryChecklist() {
   const d = state.selectedDessert;
-  pantryChecklist.innerHTML = d.ingredients
+  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
+  pantryChecklist.innerHTML = adapted
     .map((ing) => {
       const checked = state.availableIngredients.has(ing.id) ? "checked" : "";
       return `
@@ -244,12 +285,13 @@ pantryChecklist.addEventListener("change", (e) => {
 
 document.getElementById("btn-toggle-all-ingredients").addEventListener("click", (e) => {
   const d = state.selectedDessert;
-  const allChecked = state.availableIngredients.size === d.ingredients.length;
+  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
+  const allChecked = adapted.every((i) => state.availableIngredients.has(i.id));
   if (allChecked) {
     state.availableIngredients.clear();
     e.target.textContent = "Check all";
   } else {
-    d.ingredients.forEach((i) => state.availableIngredients.add(i.id));
+    adapted.forEach((i) => state.availableIngredients.add(i.id));
     e.target.textContent = "Uncheck all";
   }
   renderPantryChecklist();
@@ -258,7 +300,8 @@ document.getElementById("btn-toggle-all-ingredients").addEventListener("click", 
 
 function updateSwapPreview() {
   const d = state.selectedDessert;
-  const missing = d.ingredients.filter((i) => !state.availableIngredients.has(i.id));
+  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
+  const missing = adapted.filter((i) => !state.availableIngredients.has(i.id));
   if (missing.length === 0) {
     swapPreview.hidden = true;
     swapList.innerHTML = "";
@@ -298,26 +341,16 @@ function generateRecipeView() {
   recipeYieldBadge.textContent = `${yieldCount} ${d.unit}`;
   recipeSummary.textContent = `${dietRule.note} Scan your bowl or tray anytime for instant CV feedback.`;
 
-  // Build adapted + scaled ingredients
-  const adaptedIngredients = d.ingredients.map((ing) => {
-    const transformed = dietRule.transformIngredient(ing);
+  // Build adapted + scaled ingredients using diet & alternative prefs
+  const adaptedBase = getAdaptedIngredients(d, state.diet, state.prefs);
+  const adaptedIngredients = adaptedBase.map((ing) => {
     const isMissing = !state.availableIngredients.has(ing.id);
     return {
-      ...transformed,
-      scaledAmount: formatAmount(transformed.amount * state.multiplier),
+      ...ing,
+      scaledAmount: formatAmount(ing.amount * state.multiplier),
       missingSwap: isMissing ? ing.swap : null,
     };
   });
-
-  if (dietRule.extraIngredients) {
-    dietRule.extraIngredients.forEach((extra) => {
-      adaptedIngredients.push({
-        ...extra,
-        scaledAmount: formatAmount(extra.amount * state.multiplier),
-        missingSwap: null,
-      });
-    });
-  }
 
   scaledIngredientsList.innerHTML = adaptedIngredients
     .map(

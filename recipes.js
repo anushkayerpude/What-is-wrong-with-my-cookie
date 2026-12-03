@@ -1120,9 +1120,10 @@ const DIET_RULES = {
         return {
           ...ing,
           name: "Greek Yogurt (or Flax Egg)",
-          amount: Math.round(ing.amount * 50),
+          amount: Math.round(ing.amount * 55),
           unit: "g",
-          swapNote: "Eggless swap",
+          swapNote: "Eggless binder",
+          swap: "Use 1 tbsp ground flax + 3 tbsp warm water, or 60g unsweetened applesauce per serving",
         };
       }
       return ing;
@@ -1132,42 +1133,119 @@ const DIET_RULES = {
     label: "High-Protein",
     note: "Boosted with protein powder & Greek yogurt while keeping moisture balanced.",
     extraIngredients: [
-      { id: "protein_powder", name: "Vanilla / Chocolate Protein Powder", amount: 45, unit: "g", swapNote: "Protein boost" },
-      { id: "greek_yogurt", name: "Greek Yogurt (for moisture)", amount: 60, unit: "g", swapNote: "Prevents dry protein bake" },
+      { id: "protein_powder", name: "Vanilla / Chocolate Protein Powder", amount: 45, unit: "g", swapNote: "Protein boost", swap: "Use unflavored whey/plant isolate or 3 tbsp PB2 powder" },
+      { id: "greek_yogurt", name: "Greek Yogurt (for moisture)", amount: 60, unit: "g", swapNote: "Prevents dry protein bake", swap: "Use silken tofu or 45ml extra milk" },
     ],
     transformIngredient: (ing) => {
       if (ing.id === "flour") {
         return { ...ing, amount: Math.max(40, Math.round(ing.amount * 0.72)), swapNote: "Reduced to balance protein powder" };
       }
-      if (ing.id === "white_sugar") {
-        return { ...ing, amount: Math.round(ing.amount * 0.75), swapNote: "Reduced sugar" };
+      if (ing.id === "white_sugar" || ing.id === "brown_sugar") {
+        return { ...ing, amount: Math.round(ing.amount * 0.75), swapNote: "25% reduced sugar" };
       }
       return ing;
     },
   },
   vegan: {
     label: "Vegan / Dairy-Free",
-    note: "100% plant-based using plant butter, oat milk, and flax binder.",
+    note: "100% plant-based using plant butter, oat/almond milk, and flax binder.",
     transformIngredient: (ing) => {
       if (ing.role === "binder") {
-        return { ...ing, name: "Flax Egg (1 tbsp flax + 3 tbsp water)", amount: ing.amount, unit: "egg(s)", swapNote: "Vegan binder" };
+        return {
+          ...ing,
+          name: "Flax Egg (1 tbsp flax + 3 tbsp water)",
+          amount: ing.amount,
+          unit: "flax egg(s)",
+          swapNote: "Vegan binder",
+          swap: "Use 60g mashed banana, 60g unsweetened applesauce, or 45ml aquafaba",
+        };
       }
       if (ing.id === "butter") {
-        return { ...ing, name: "Vegan Plant Butter / Coconut Oil", swapNote: "Dairy-free" };
+        return { ...ing, name: "Vegan Plant Butter / Coconut Oil", swapNote: "Dairy-free", swap: "Use cold-pressed olive/sunflower oil (85% by weight)" };
       }
       if (ing.id === "milk") {
-        return { ...ing, name: "Oat or Almond Milk", swapNote: "Dairy-free" };
+        return { ...ing, name: "Vegan Milk (Oat / Almond / Soy)", swapNote: "Dairy-free", swap: "Use light coconut milk or cashew milk 1:1" };
       }
       if (ing.id === "cream") {
-        return { ...ing, name: "Chilled Coconut Cream", swapNote: "Dairy-free" };
+        return { ...ing, name: "Chilled Coconut Cream", swapNote: "Dairy-free", swap: "Use blended soaked cashews + oat milk" };
       }
       if (ing.id === "cream_cheese") {
-        return { ...ing, name: "Vegan Cream Cheese", swapNote: "Dairy-free" };
+        return { ...ing, name: "Vegan Cream Cheese", swapNote: "Dairy-free", swap: "Use blended silken tofu + 1 tbsp lemon juice + 1 tbsp coconut oil" };
       }
       if (ing.id === "yogurt") {
-        return { ...ing, name: "Plant-Based Yogurt", swapNote: "Dairy-free" };
+        return { ...ing, name: "Plant-Based Yogurt", swapNote: "Dairy-free", swap: "Use coconut yogurt or silken tofu" };
       }
       return ing;
     },
   },
 };
+
+const SUGAR_IDS = new Set(["white_sugar", "brown_sugar", "powdered_sugar"]);
+
+function getAdaptedIngredients(dessert, diet, prefs = { sweetener: "standard", fat: "standard", milk: "standard" }) {
+  const dietRule = DIET_RULES[diet] || DIET_RULES.classic;
+  const list = dessert.ingredients.map((raw) => {
+    let ing = { ...dietRule.transformIngredient(raw) };
+
+    // Sweetener preference
+    if (SUGAR_IDS.has(ing.id) && prefs.sweetener !== "standard") {
+      if (prefs.sweetener === "monk_fruit") {
+        ing.name = "Monk Fruit Sweetener (1:1 Granular)";
+        ing.swapNote = "Zero-glycemic monk fruit swap";
+        ing.swap = "Use erythritol/allulose 1:1 or stevia blend";
+      } else if (prefs.sweetener === "jaggery") {
+        ing.name = "Grated Jaggery (Gur)";
+        ing.swapNote = "Unrefined jaggery swap";
+        ing.swap = "Use coconut sugar or dark brown sugar 1:1";
+      } else if (prefs.sweetener === "maple") {
+        ing.name = "Pure Maple / Date Syrup";
+        ing.amount = Math.max(15, Math.round(ing.amount * 0.75));
+        ing.unit = ing.unit === "g" ? "ml" : ing.unit;
+        ing.swapNote = "Liquid sweetener (reduce milk/water by 1–2 tbsp)";
+        ing.swap = "Use raw honey (non-vegan) or agave nectar";
+      }
+    }
+
+    // Fat preference
+    if (ing.id === "butter" && prefs.fat !== "standard") {
+      if (prefs.fat === "ghee" && diet !== "vegan") {
+        ing.name = "Pure Ghee (Clarified Butter)";
+        ing.amount = Math.max(10, Math.round(ing.amount * 0.85));
+        ing.swapNote = "85% weight swap for richer nutty aroma";
+        ing.swap = "Use browned butter or cold-pressed coconut oil";
+      } else if (prefs.fat === "oil") {
+        ing.name = "Cold-Pressed Coconut / Neutral Oil";
+        ing.amount = Math.max(10, Math.round(ing.amount * 0.85));
+        ing.unit = ing.unit === "g" ? "ml" : ing.unit;
+        ing.swapNote = "85% oil swap (extra moist crumb)";
+        ing.swap = "Use light olive oil or avocado oil";
+      } else if (prefs.fat === "vegan_butter") {
+        ing.name = "Vegan Plant Butter";
+        ing.swapNote = "Dairy-free 1:1 butter swap";
+        ing.swap = "Use solid coconut oil + pinch of salt";
+      }
+    }
+
+    // Milk preference
+    if (ing.id === "milk" && prefs.milk === "vegan_milk") {
+      ing.name = "Vegan Milk (Oat / Almond / Soy)";
+      ing.swapNote = "Plant-based milk 1:1";
+      ing.swap = "Use cashew milk or diluted coconut milk";
+    }
+    if (ing.id === "cream" && prefs.milk === "vegan_milk") {
+      ing.name = "Chilled Coconut Cream";
+      ing.swapNote = "Dairy-free cream 1:1";
+      ing.swap = "Use oat barista cream or cashew cream";
+    }
+
+    return ing;
+  });
+
+  if (dietRule.extraIngredients) {
+    dietRule.extraIngredients.forEach((extra) => {
+      list.push({ ...extra });
+    });
+  }
+
+  return list;
+}
