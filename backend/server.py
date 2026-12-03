@@ -220,7 +220,7 @@ def analyze_visual_features(img: Image.Image, dessert_id: str, stage: str) -> di
     dark_desserts = {"brownies", "muffins", "mousse", "hot_chocolate", "gulab_jamun", "black_forest", "lava_cake", "tiramisu"}
     is_naturally_dark = dessert_id in dark_desserts
 
-    if stage in ("baking", "finished") and not is_naturally_dark and dark_ratio > 0.24:
+    if stage in ("baking", "finished") and not is_naturally_dark and dark_ratio > 0.55 and luminance < 75:
         inferred_condition = "burnt_edges"
     elif stage in ("baking", "finished") and not is_naturally_dark and luminance > 195 and warmth < 22:
         inferred_condition = "uneven_browning"
@@ -230,7 +230,7 @@ def analyze_visual_features(img: Image.Image, dessert_id: str, stage: str) -> di
         inferred_condition = "too_runny"
 
     # Human-readable real metrics from the uploaded/camera frame
-    if dark_ratio > 0.24 and not is_naturally_dark:
+    if dark_ratio > 0.55 and luminance < 75 and not is_naturally_dark:
         colour_label = f"Dark / Scorched ({round(dark_ratio * 100)}% charred)"
     elif luminance > 190 and warmth < 22:
         colour_label = f"Pale (L={round(luminance)})"
@@ -274,7 +274,10 @@ def analyze(req: AnalyzeRequest):
     condition = model_condition if model_condition != "ideal" else (cv["inferred_condition"] or "ideal")
 
     diag_map = load_diagnostics_map()
-    template = (diag_map.get(pred_class) or diag_map.get(condition) or diag_map.get("mistake") or {}).copy()
+    if condition != model_condition:
+        template = (diag_map.get(condition) or diag_map.get("mistake") or {}).copy()
+    else:
+        template = (diag_map.get(pred_class) or diag_map.get(condition) or diag_map.get("mistake") or {}).copy()
     reminders = list(template.get("reminders", []))
     if "white_sugar" in req.missingIngredients:
         reminders.insert(0, "Did you add your sugar substitute?")

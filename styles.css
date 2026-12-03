@@ -95,26 +95,6 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* Horizontal manuscript fold crease (like image 1) */
-.folio-crease {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  top: 47%;
-  height: 3px;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(68, 36, 14, 0.28) 12%,
-    rgba(255, 242, 214, 0.35) 50%,
-    rgba(68, 36, 14, 0.3) 88%,
-    transparent 100%
-  );
-  transform: rotate(-0.35deg);
-}
-
 .marginalia {
   position: absolute;
   top: 24px;

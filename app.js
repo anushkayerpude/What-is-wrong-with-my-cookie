@@ -464,6 +464,10 @@ async function startCamera() {
     cameraPlaceholder.hidden = true;
     cameraVideo.srcObject = stream;
     cameraVideo.hidden = false;
+    await new Promise((resolve) => {
+      if (cameraVideo.readyState >= 1) return resolve();
+      cameraVideo.onloadedmetadata = () => resolve();
+    });
     await cameraVideo.play().catch(() => {});
     btnStopCamera.hidden = false;
     btnScanNow.disabled = false;
@@ -531,14 +535,16 @@ photoUpload.addEventListener("change", (e) => {
 function captureCurrentFrame() {
   const ctx = captureCanvas.getContext("2d");
   if (state.cameraStream && !cameraVideo.hidden) {
-    captureCanvas.width = cameraVideo.videoWidth || 640;
-    captureCanvas.height = cameraVideo.videoHeight || 480;
+    if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return null;
+    captureCanvas.width = cameraVideo.videoWidth;
+    captureCanvas.height = cameraVideo.videoHeight;
     ctx.drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
     return captureCanvas.toDataURL("image/jpeg", 0.85);
   }
   if (state.hasUploadedImage && !previewImage.hidden) {
-    captureCanvas.width = previewImage.naturalWidth || 640;
-    captureCanvas.height = previewImage.naturalHeight || 480;
+    if (!previewImage.naturalWidth || !previewImage.naturalHeight) return null;
+    captureCanvas.width = previewImage.naturalWidth;
+    captureCanvas.height = previewImage.naturalHeight;
     ctx.drawImage(previewImage, 0, 0, captureCanvas.width, captureCanvas.height);
     return captureCanvas.toDataURL("image/jpeg", 0.85);
   }
@@ -721,6 +727,9 @@ document.getElementById("feedback-box")?.addEventListener("click", async (e) => 
 
 btnScanNow.addEventListener("click", () => runScan(false));
 btnDemoScan.addEventListener("click", () => runScan(true));
+scanStageSelect.addEventListener("change", () => {
+  diagnosisCard.hidden = true;
+});
 
 // Initialize
 renderDesserts();
