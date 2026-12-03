@@ -88,6 +88,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--auto-promote", action="store_true", help="Only replace dessert_cv.pt if val_acc >= current active val_acc")
     args = parser.parse_args()
 
     train_tf = transforms.Compose([
@@ -125,7 +126,9 @@ def main() -> None:
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     idx_to_class = {str(idx): lbl for lbl, idx in train_ds.class_to_idx.items()}
-    (MODEL_DIR / "classes.json").write_text(json.dumps(idx_to_class, indent=2))
+    candidate_weights = MODEL_DIR / "dessert_cv_candidate.pt"
+    candidate_classes = MODEL_DIR / "classes_candidate.json"
+    candidate_classes.write_text(json.dumps(idx_to_class, indent=2))
 
     best_acc = 0.0
     for epoch in range(1, args.epochs + 1):
@@ -149,10 +152,30 @@ def main() -> None:
             torch.save({
                 "backbone": args.backbone,
                 "num_classes": num_classes,
+                "val_acc": best_acc,
                 "state_dict": model.state_dict(),
-            }, MODEL_DIR / "dessert_cv.pt")
+            }, candidate_weights)
 
-    print(f"Saved best model (val_acc={best_acc:.2%}) to backend/models/dessert_cv.pt")
+    metrics_path = MODEL_DIR / "metrics.json"
+    prev_acc = 0.0
+    if metrics_path.exists():
+        try:
+            prev_acc = float(json.loads(metrics_path.read_text()).get("val_acc", 0.0))
+        except Exception:
+            prev_acc = 0.0
+
+    if args.auto_promote and (MODEL_DIR / "dessert_cv.pt").exists() and best_acc < prev_acc:
+        print(f"Candidate val_acc={best_acc:.2%} < active val_acc={prev_acc:.2%}; keeping existing model.")
+    else:
+        candidate_weights.replace(MODEL_DIR / "dessert_cv.pt")
+        candidate_classes.replace(MODEL_DIR / "classes.json")
+        metrics_path.write_text(json.dumps({
+            "val_acc": round(best_acc, 4),
+            "num_classes": num_classes,
+            "train_samples": len(train_ds),
+            "val_samples": len(val_ds),
+        }, indent=2))
+        print(f"Promoted model (val_acc={best_acc:.2%}) to backend/models/dessert_cv.pt")
 
 
 if __name__ == "__main__":

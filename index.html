@@ -322,6 +322,21 @@
                       <!-- Populated by app.js -->
                     </div>
                   </div>
+
+                  <!-- Continuous Learning Feedback & Auto-Retrain -->
+                  <div class="feedback-box" id="feedback-box" hidden>
+                    <div class="feedback-header">
+                      <strong>॥ Teach the Oracle (Auto-Retrain) ॥</strong>
+                      <span class="retrain-status-text" id="retrain-status-text">0/10 new scans</span>
+                    </div>
+                    <div class="feedback-actions">
+                      <button type="button" class="feedback-btn" data-cond="ideal">✓ Looks Ideal</button>
+                      <button type="button" class="feedback-btn" data-cond="dry_crumbly">Dry / Crumbly</button>
+                      <button type="button" class="feedback-btn" data-cond="too_runny">Too Runny</button>
+                      <button type="button" class="feedback-btn" data-cond="burnt_edges">Burnt Edges</button>
+                      <button type="button" class="feedback-btn" data-cond="mistake">Other Mistake</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
