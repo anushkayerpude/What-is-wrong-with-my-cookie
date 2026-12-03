@@ -1,0 +1,72 @@
+{
+  "ideal": {
+    "severity": "ok",
+    "title": "Prep looks on track!",
+    "detail": "Colour, surface texture, and consistency match the ideal reference for this stage.",
+    "texture": "Balanced",
+    "colour": "Healthy tone",
+    "consistency": "Cohesive",
+    "correction": "Continue to the next step — no correction needed right now.",
+    "reminders": ["Keep following the visual cues for the next stage"]
+  },
+  "dry_crumbly": {
+    "severity": "critical",
+    "title": "Mixture looks overly dry & crumbly",
+    "detail": "Detected fragmented dry crumbs instead of a cohesive dough or batter.",
+    "texture": "Dry & sandy",
+    "colour": "Too pale",
+    "consistency": "Under-hydrated",
+    "correction": "Add 1–2 tbsp milk or melted butter and fold gently until unified.",
+    "reminders": ["Did you put sugar in it?", "Did you add the egg / binder?"]
+  },
+  "too_runny": {
+    "severity": "warning",
+    "title": "Batter looks overly thin / runny",
+    "detail": "Excess surface sheen and fluid spread indicate too much liquid or under-measured dry base.",
+    "texture": "Watery",
+    "colour": "Glossy / pale",
+    "consistency": "Over-hydrated",
+    "correction": "Fold in 1–2 tbsp flour (or dry base) and let rest 5–10 minutes to thicken.",
+    "reminders": ["Check liquid measurement", "Did you add leavener?"]
+  },
+  "burnt_edges": {
+    "severity": "critical",
+    "title": "Edges darkening too fast / scorching",
+    "detail": "Detected deep charred rims compared to the center.",
+    "texture": "Crisp / scorched rim",
+    "colour": "Dark brown edges",
+    "consistency": "Uneven bake",
+    "correction": "Pull from heat immediately or lower oven temp by 15°C and tent loosely with foil.",
+    "reminders": ["Check oven rack position", "Transfer off hot tray to cool"]
+  },
+  "overbaked": {
+    "severity": "critical",
+    "title": "Surface looks overbaked & dry",
+    "detail": "Deep browning across the surface suggests excess heat or bake time.",
+    "texture": "Dry / brittle",
+    "colour": "Over-darkened",
+    "consistency": "Over-set",
+    "correction": "Remove from heat now; brush warm cakes with simple syrup or serve with cream/ice cream.",
+    "reminders": ["Check timer earlier next batch"]
+  },
+  "uneven_browning": {
+    "severity": "warning",
+    "title": "Uneven browning detected",
+    "detail": "One side is browning faster than the rest.",
+    "texture": "Patchy crust",
+    "colour": "Uneven golden",
+    "consistency": "Hot-spot bake",
+    "correction": "Rotate the tray 180° on the center rack.",
+    "reminders": ["Rotate pan mid-bake"]
+  },
+  "mistake": {
+    "severity": "warning",
+    "title": "Mixing inconsistency detected",
+    "detail": "Clumps or uneven dispersion spotted during mixing.",
+    "texture": "Clumpy / uneven",
+    "colour": "Patchy",
+    "consistency": "Separated",
+    "correction": "Sift or whisk briskly for 30–45 seconds until smooth and uniform.",
+    "reminders": ["Scrape down bowl sides", "Check ingredient temperatures"]
+  }
+}
