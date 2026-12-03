@@ -5,11 +5,6 @@ const state = {
   selectedDessert: null,
   multiplier: 1,
   diet: "classic",
-  prefs: {
-    sweetener: "standard",
-    fat: "standard",
-    milk: "standard",
-  },
   availableIngredients: new Set(),
   cameraStream: null,
   hasUploadedImage: false,
@@ -144,8 +139,8 @@ dessertGrid.addEventListener("click", (e) => {
 function selectDessert(dessert) {
   state.selectedDessert = dessert;
   state.multiplier = 1;
-  const adapted = getAdaptedIngredients(dessert, state.diet, state.prefs);
-  state.availableIngredients = new Set(adapted.map((i) => i.id));
+  // Unchecked by default — user checks what they have
+  state.availableIngredients = new Set();
 
   navPills.configure.disabled = false;
   navPills.bake.disabled = true;
@@ -161,7 +156,7 @@ function selectDessert(dessert) {
   renderPantryChecklist();
   updateSwapPreview();
   const toggleBtn = document.getElementById("btn-toggle-all-ingredients");
-  if (toggleBtn) toggleBtn.textContent = "Uncheck all";
+  if (toggleBtn) toggleBtn.textContent = "Check all";
   showView("configure");
 }
 
@@ -210,65 +205,46 @@ qtyMultiplierInput.addEventListener("change", () => {
   renderQuantityControls();
 });
 
-// Dietary radio cards & Alternative Ingredient Preferences
-const prefSweetener = document.getElementById("pref-sweetener");
-const prefFat = document.getElementById("pref-fat");
-const prefMilk = document.getElementById("pref-milk");
-
-function syncDietAndPrefs() {
-  if (!state.selectedDessert) return;
-  const adapted = getAdaptedIngredients(state.selectedDessert, state.diet, state.prefs);
-  // Ensure any newly added diet ingredients (e.g., protein_powder) default to checked
-  adapted.forEach((ing) => {
-    if (!state.selectedDessert.ingredients.some((b) => b.id === ing.id)) {
-      state.availableIngredients.add(ing.id);
-    }
-  });
-  renderPantryChecklist();
-  updateSwapPreview();
-}
-
+// Dietary radio cards
 dietOptions.addEventListener("change", (e) => {
   if (e.target.name !== "diet") return;
   state.diet = e.target.value;
   dietOptions.querySelectorAll(".diet-card").forEach((card) => {
     card.classList.toggle("selected", card.querySelector("input").checked);
   });
-
-  if (state.diet === "vegan") {
-    state.prefs.fat = "vegan_butter";
-    state.prefs.milk = "vegan_milk";
-    if (prefFat) prefFat.value = "vegan_butter";
-    if (prefMilk) prefMilk.value = "vegan_milk";
+  if (state.selectedDessert) {
+    renderPantryChecklist();
+    updateSwapPreview();
   }
-  syncDietAndPrefs();
 });
 
-[prefSweetener, prefFat, prefMilk].forEach((sel) => {
-  sel?.addEventListener("change", () => {
-    state.prefs.sweetener = prefSweetener?.value || "standard";
-    state.prefs.fat = prefFat?.value || "standard";
-    state.prefs.milk = prefMilk?.value || "standard";
-    syncDietAndPrefs();
-  });
-});
-
-// Pantry checklist
+// Step-wise grouped pantry checklist
 function renderPantryChecklist() {
   const d = state.selectedDessert;
-  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
-  pantryChecklist.innerHTML = adapted
-    .map((ing) => {
-      const checked = state.availableIngredients.has(ing.id) ? "checked" : "";
-      return `
-        <li class="pantry-item">
-          <label>
-            <input type="checkbox" data-ing-id="${ing.id}" ${checked} />
-            <span>${ing.name}</span>
-          </label>
-        </li>
-      `;
-    })
+  const groups = getPantryGroups(d, state.diet);
+  pantryChecklist.innerHTML = groups
+    .map(
+      (grp) => `
+      <div class="pantry-group">
+        <h4 class="pantry-group-title">${grp.title}</h4>
+        <ul class="ingredient-checklist">
+          ${grp.items
+            .map((ing) => {
+              const checked = state.availableIngredients.has(ing.id) ? "checked" : "";
+              return `
+                <li class="pantry-item">
+                  <label>
+                    <input type="checkbox" data-ing-id="${ing.id}" ${checked} />
+                    <span>${ing.name}</span>
+                  </label>
+                </li>
+              `;
+            })
+            .join("")}
+        </ul>
+      </div>
+    `
+    )
     .join("");
 }
 
@@ -285,13 +261,13 @@ pantryChecklist.addEventListener("change", (e) => {
 
 document.getElementById("btn-toggle-all-ingredients").addEventListener("click", (e) => {
   const d = state.selectedDessert;
-  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
-  const allChecked = adapted.every((i) => state.availableIngredients.has(i.id));
+  const allItems = getPantryGroups(d, state.diet).flatMap((g) => g.items);
+  const allChecked = allItems.every((i) => state.availableIngredients.has(i.id));
   if (allChecked) {
     state.availableIngredients.clear();
     e.target.textContent = "Check all";
   } else {
-    adapted.forEach((i) => state.availableIngredients.add(i.id));
+    allItems.forEach((i) => state.availableIngredients.add(i.id));
     e.target.textContent = "Uncheck all";
   }
   renderPantryChecklist();
@@ -300,17 +276,36 @@ document.getElementById("btn-toggle-all-ingredients").addEventListener("click", 
 
 function updateSwapPreview() {
   const d = state.selectedDessert;
-  const adapted = getAdaptedIngredients(d, state.diet, state.prefs);
-  const missing = adapted.filter((i) => !state.availableIngredients.has(i.id));
-  if (missing.length === 0) {
+  const allItems = getPantryGroups(d, state.diet).flatMap((g) => g.items);
+  if (state.availableIngredients.size === 0) {
+    swapPreview.hidden = true;
+    swapList.innerHTML = "";
+    return;
+  }
+
+  // Warn only for missing core families (fat / sugar / binder / flour)
+  const checkedItems = allItems.filter((i) => state.availableIngredients.has(i.id));
+  const checkedFamilies = new Set(checkedItems.map((i) => i.family));
+  const missingCore = [];
+
+  for (const baseIng of d.ingredients) {
+    const transformed = DIET_RULES[state.diet].transformIngredient(baseIng);
+    if (FAT_IDS.has(baseIng.id) && !checkedFamilies.has("fat")) {
+      missingCore.push(`<strong>Need a Fat:</strong> Check Butter, Ghee, or Oil (${transformed.swap})`);
+    } else if (SUGAR_IDS.has(baseIng.id) && !checkedFamilies.has("sugar") && !missingCore.some((m) => m.includes("Sweetener"))) {
+      missingCore.push(`<strong>Need a Sweetener:</strong> Check Sugar, Monk Fruit, Jaggery, or Sugar-Free`);
+    } else if (baseIng.role === "binder" && !checkedFamilies.has("binder")) {
+      missingCore.push(`<strong>Need a Binder:</strong> Check ${transformed.name} or an alternative (${transformed.swap})`);
+    }
+  }
+
+  if (missingCore.length === 0) {
     swapPreview.hidden = true;
     swapList.innerHTML = "";
     return;
   }
   swapPreview.hidden = false;
-  swapList.innerHTML = missing
-    .map((i) => `<li><strong>No ${i.name}:</strong> ${i.swap}</li>`)
-    .join("");
+  swapList.innerHTML = missingCore.map((m) => `<li>${m}</li>`).join("");
 }
 
 // ---------- Step 3: Recipe Generation ----------
@@ -341,16 +336,20 @@ function generateRecipeView() {
   recipeYieldBadge.textContent = `${yieldCount} ${d.unit}`;
   recipeSummary.textContent = `${dietRule.note} Scan your bowl or tray anytime for instant CV feedback.`;
 
-  // Build adapted + scaled ingredients using diet & alternative prefs
-  const adaptedBase = getAdaptedIngredients(d, state.diet, state.prefs);
-  const adaptedIngredients = adaptedBase.map((ing) => {
-    const isMissing = !state.availableIngredients.has(ing.id);
-    return {
-      ...ing,
-      scaledAmount: formatAmount(ing.amount * state.multiplier),
-      missingSwap: isMissing ? ing.swap : null,
-    };
-  });
+  // Build recipe from user's checked ingredients (in step-wise mixing order),
+  // or fall back to standard diet-adapted recipe if nothing was checked
+  const allItems = getPantryGroups(d, state.diet).flatMap((g) => g.items);
+  const checkedItems = allItems.filter((i) => state.availableIngredients.has(i.id));
+  const selectedList =
+    checkedItems.length > 0
+      ? checkedItems
+      : d.ingredients.map((raw) => ({ ...dietRule.transformIngredient(raw) }));
+
+  const adaptedIngredients = selectedList.map((ing) => ({
+    ...ing,
+    scaledAmount: formatAmount(ing.amount * state.multiplier),
+    missingSwap: null,
+  }));
 
   scaledIngredientsList.innerHTML = adaptedIngredients
     .map(

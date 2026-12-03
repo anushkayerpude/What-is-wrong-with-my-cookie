@@ -1181,71 +1181,105 @@ const DIET_RULES = {
 };
 
 const SUGAR_IDS = new Set(["white_sugar", "brown_sugar", "powdered_sugar"]);
+const FAT_IDS = new Set(["butter", "oil"]);
+const LIQUID_IDS = new Set(["milk", "cream", "yogurt", "water", "espresso"]);
+const DRY_IDS = new Set(["flour", "cocoa", "baking_soda", "baking_powder", "salt", "oats", "almond_flour", "cornstarch", "milk_powder", "rice_flour"]);
 
-function getAdaptedIngredients(dessert, diet, prefs = { sweetener: "standard", fat: "standard", milk: "standard" }) {
+function getPantryGroups(dessert, diet) {
   const dietRule = DIET_RULES[diet] || DIET_RULES.classic;
-  const list = dessert.ingredients.map((raw) => {
-    let ing = { ...dietRule.transformIngredient(raw) };
+  const groups = [
+    { key: "step1", title: "Step 1 — Fats & Sweeteners (Mixed First)", items: [] },
+    { key: "step2", title: "Step 2 — Binders, Liquids & Aromatics", items: [] },
+    { key: "step3", title: "Step 3 — Dry Base & Leaveners", items: [] },
+    { key: "step4", title: "Step 4 — Mix-ins, Fruit & Toppings", items: [] },
+  ];
 
-    // Sweetener preference
-    if (SUGAR_IDS.has(ing.id) && prefs.sweetener !== "standard") {
-      if (prefs.sweetener === "monk_fruit") {
-        ing.name = "Monk Fruit Sweetener (1:1 Granular)";
-        ing.swapNote = "Zero-glycemic monk fruit swap";
-        ing.swap = "Use erythritol/allulose 1:1 or stevia blend";
-      } else if (prefs.sweetener === "jaggery") {
-        ing.name = "Grated Jaggery (Gur)";
-        ing.swapNote = "Unrefined jaggery swap";
-        ing.swap = "Use coconut sugar or dark brown sugar 1:1";
-      } else if (prefs.sweetener === "maple") {
-        ing.name = "Pure Maple / Date Syrup";
-        ing.amount = Math.max(15, Math.round(ing.amount * 0.75));
-        ing.unit = ing.unit === "g" ? "ml" : ing.unit;
-        ing.swapNote = "Liquid sweetener (reduce milk/water by 1–2 tbsp)";
-        ing.swap = "Use raw honey (non-vegan) or agave nectar";
+  const seenIds = new Set();
+  const pushUnique = (groupIdx, item) => {
+    if (seenIds.has(item.id)) return;
+    seenIds.add(item.id);
+    groups[groupIdx].items.push(item);
+  };
+
+  let hasFat = false;
+  let hasSugar = false;
+  let hasMilk = false;
+  let hasFlour = false;
+  let baseFatAmt = 100;
+  let baseSugarAmt = 100;
+  let baseMilkAmt = 200;
+  let baseFlourAmt = 150;
+
+  dessert.ingredients.forEach((raw) => {
+    const ing = { ...dietRule.transformIngredient(raw) };
+
+    if (FAT_IDS.has(raw.id)) {
+      hasFat = true;
+      baseFatAmt = ing.amount;
+      pushUnique(0, { ...ing, family: "fat" });
+    } else if (SUGAR_IDS.has(raw.id)) {
+      hasSugar = true;
+      baseSugarAmt = Math.max(baseSugarAmt, ing.amount);
+      pushUnique(0, { ...ing, family: "sugar" });
+    } else if (raw.role === "binder" || LIQUID_IDS.has(raw.id) || raw.id === "vanilla" || raw.id === "cardamom" || raw.id === "lemon" || raw.id === "lime") {
+      if (raw.id === "milk" || raw.id === "cream") {
+        hasMilk = true;
+        baseMilkAmt = ing.amount;
       }
-    }
-
-    // Fat preference
-    if (ing.id === "butter" && prefs.fat !== "standard") {
-      if (prefs.fat === "ghee" && diet !== "vegan") {
-        ing.name = "Pure Ghee (Clarified Butter)";
-        ing.amount = Math.max(10, Math.round(ing.amount * 0.85));
-        ing.swapNote = "85% weight swap for richer nutty aroma";
-        ing.swap = "Use browned butter or cold-pressed coconut oil";
-      } else if (prefs.fat === "oil") {
-        ing.name = "Cold-Pressed Coconut / Neutral Oil";
-        ing.amount = Math.max(10, Math.round(ing.amount * 0.85));
-        ing.unit = ing.unit === "g" ? "ml" : ing.unit;
-        ing.swapNote = "85% oil swap (extra moist crumb)";
-        ing.swap = "Use light olive oil or avocado oil";
-      } else if (prefs.fat === "vegan_butter") {
-        ing.name = "Vegan Plant Butter";
-        ing.swapNote = "Dairy-free 1:1 butter swap";
-        ing.swap = "Use solid coconut oil + pinch of salt";
+      pushUnique(1, { ...ing, family: raw.role === "binder" ? "binder" : (raw.id === "milk" || raw.id === "cream" ? "milk" : "other") });
+    } else if (DRY_IDS.has(raw.id)) {
+      if (raw.id === "flour") {
+        hasFlour = true;
+        baseFlourAmt = ing.amount;
       }
+      pushUnique(2, { ...ing, family: raw.id === "flour" ? "flour" : "dry" });
+    } else {
+      pushUnique(3, { ...ing, family: "mixin" });
     }
-
-    // Milk preference
-    if (ing.id === "milk" && prefs.milk === "vegan_milk") {
-      ing.name = "Vegan Milk (Oat / Almond / Soy)";
-      ing.swapNote = "Plant-based milk 1:1";
-      ing.swap = "Use cashew milk or diluted coconut milk";
-    }
-    if (ing.id === "cream" && prefs.milk === "vegan_milk") {
-      ing.name = "Chilled Coconut Cream";
-      ing.swapNote = "Dairy-free cream 1:1";
-      ing.swap = "Use oat barista cream or cashew cream";
-    }
-
-    return ing;
   });
 
-  if (dietRule.extraIngredients) {
-    dietRule.extraIngredients.forEach((extra) => {
-      list.push({ ...extra });
-    });
+  // Add grouped fat alternatives right next to butter/oil
+  if (hasFat) {
+    if (diet !== "vegan") {
+      pushUnique(0, { id: "alt_ghee", name: "Pure Ghee", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "g", swapNote: "Ghee (85% weight)", family: "fat", swap: "Use butter or neutral oil" });
+    }
+    pushUnique(0, { id: "alt_oil", name: "Coconut / Neutral Oil", amount: Math.max(10, Math.round(baseFatAmt * 0.85)), unit: "ml", swapNote: "Oil (85% volume)", family: "fat", swap: "Use melted butter or ghee" });
+    if (diet !== "vegan") {
+      pushUnique(0, { id: "alt_vegan_butter", name: "Vegan Plant Butter", amount: baseFatAmt, unit: "g", swapNote: "Dairy-free butter", family: "fat", swap: "Use coconut oil" });
+    }
   }
 
-  return list;
+  // Add grouped sweetener alternatives right next to sugar
+  if (hasSugar) {
+    pushUnique(0, { id: "alt_monk_fruit", name: "Monk Fruit", amount: baseSugarAmt, unit: "g", swapNote: "1:1 zero-glycemic swap", family: "sugar", swap: "Use stevia or erythritol" });
+    pushUnique(0, { id: "alt_jaggery", name: "Jaggery (Gur)", amount: baseSugarAmt, unit: "g", swapNote: "Unrefined caramel sweetener", family: "sugar", swap: "Use brown or coconut sugar" });
+    pushUnique(0, { id: "alt_sugarfree", name: "Sugar-Free / Stevia", amount: Math.max(10, Math.round(baseSugarAmt * 0.5)), unit: "g", swapNote: "Low-calorie sweetener", family: "sugar", swap: "Use monk fruit 1:1" });
+    pushUnique(0, { id: "alt_maple", name: "Maple / Date Syrup", amount: Math.max(15, Math.round(baseSugarAmt * 0.75)), unit: "ml", swapNote: "Liquid sweetener", family: "sugar", swap: "Use honey or jaggery" });
+  }
+
+  // Add grouped binder & vegan milk alternatives in Step 2
+  const hasBinder = dessert.ingredients.some((i) => i.role === "binder");
+  if (hasBinder && diet === "eggless") {
+    pushUnique(1, { id: "alt_flax_egg", name: "Flax Egg", amount: 1, unit: "flax egg", swapNote: "1 tbsp flax + 3 tbsp water", family: "binder", swap: "Use 60g applesauce" });
+    pushUnique(1, { id: "alt_applesauce", name: "Applesauce", amount: 60, unit: "g", swapNote: "Eggless fruit binder", family: "binder", swap: "Use 60g mashed banana" });
+  } else if (hasBinder && diet === "vegan") {
+    pushUnique(1, { id: "alt_aquafaba", name: "Aquafaba", amount: 45, unit: "ml", swapNote: "Whipped chickpea brine", family: "binder", swap: "Use flax egg" });
+    pushUnique(1, { id: "alt_applesauce", name: "Applesauce / Banana", amount: 60, unit: "g", swapNote: "Vegan fruit binder", family: "binder", swap: "Use flax egg" });
+  }
+
+  if (hasMilk && diet !== "vegan") {
+    pushUnique(1, { id: "alt_vegan_milk", name: "Vegan Milk (Oat / Almond / Soy)", amount: baseMilkAmt, unit: "ml", swapNote: "Plant-based 1:1", family: "milk", swap: "Use dairy milk or coconut milk" });
+  }
+
+  // Add protein extras & flour alternatives in Step 3
+  if (dietRule.extraIngredients) {
+    dietRule.extraIngredients.forEach((extra) => {
+      pushUnique(2, { ...extra, family: "protein" });
+    });
+  }
+  if (hasFlour) {
+    pushUnique(2, { id: "alt_oat_flour", name: "Oat / Almond Flour", amount: baseFlourAmt, unit: "g", swapNote: "Gluten-free / whole grain flour", family: "flour", swap: "Use all-purpose flour" });
+  }
+
+  return groups.filter((g) => g.items.length > 0);
 }
