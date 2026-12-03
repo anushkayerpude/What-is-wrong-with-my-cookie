@@ -22,7 +22,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 from pydantic import BaseModel
 import torch
 import torch.nn as nn
@@ -190,12 +191,79 @@ class FeedbackRequest(BaseModel):
     condition: str
 
 
+def analyze_visual_features(img: Image.Image, dessert_id: str, stage: str) -> dict:
+    """Extract real pixel-level colour, texture, and consistency metrics from the center ROI."""
+    rgb = img.resize((224, 224), Image.BILINEAR)
+    # Center 70% crop to focus on the bowl/tray rather than kitchen counter
+    roi = rgb.crop((34, 34, 190, 190))
+    arr = np.asarray(roi, dtype=np.float32)
+
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    luminance = float(np.mean(0.299 * r + 0.587 * g + 0.114 * b))
+    warmth = float(np.mean(r - b))  # positive = golden/brown/warm, negative = cool/pale
+    dark_ratio = float(np.mean((r < 55) & (g < 45) & (b < 40)))
+    highlight_ratio = float(np.mean((r > 235) & (g > 235) & (b > 235)))
+
+    edges = np.asarray(roi.convert("L").filter(ImageFilter.FIND_EDGES), dtype=np.float32)
+    edge_score = float(np.mean(edges))  # higher = rougher/more crumbly/textured
+
+    # Determine condition override from real visual signals when stage/cues are clear
+    inferred_condition = None
+    dark_desserts = {"brownies", "muffins", "mousse", "hot_chocolate", "gulab_jamun", "black_forest", "lava_cake", "tiramisu"}
+    is_naturally_dark = dessert_id in dark_desserts
+
+    if stage in ("baking", "finished") and not is_naturally_dark and dark_ratio > 0.24:
+        inferred_condition = "burnt_edges"
+    elif stage in ("baking", "finished") and not is_naturally_dark and luminance > 195 and warmth < 22:
+        inferred_condition = "uneven_browning"
+    elif stage in ("mixing", "batter") and edge_score > 34 and highlight_ratio < 0.03:
+        inferred_condition = "dry_crumbly"
+    elif stage in ("mixing", "batter") and highlight_ratio > 0.12 and edge_score < 22:
+        inferred_condition = "too_runny"
+
+    # Human-readable real metrics from the uploaded/camera frame
+    if dark_ratio > 0.24 and not is_naturally_dark:
+        colour_label = f"Dark / Scorched ({round(dark_ratio * 100)}% charred)"
+    elif luminance > 190 and warmth < 22:
+        colour_label = f"Pale (L={round(luminance)})"
+    elif warmth > 30:
+        colour_label = f"Warm Golden (L={round(luminance)})"
+    else:
+        colour_label = f"Balanced Tone (L={round(luminance)})"
+
+    if edge_score > 34:
+        texture_label = f"Coarse / Crumbly (edge={round(edge_score)})"
+    elif edge_score < 16:
+        texture_label = f"Smooth / Glossy (edge={round(edge_score)})"
+    else:
+        texture_label = f"Uniform (edge={round(edge_score)})"
+
+    if highlight_ratio > 0.12:
+        consistency_label = f"Wet / Glossy ({round(highlight_ratio * 100)}% sheen)"
+    elif edge_score > 36 and highlight_ratio < 0.02:
+        consistency_label = "Dry / Fragmented"
+    else:
+        consistency_label = "Cohesive"
+
+    return {
+        "inferred_condition": inferred_condition,
+        "colour": colour_label,
+        "texture": texture_label,
+        "consistency": consistency_label,
+        "luminance": round(luminance, 1),
+        "edgeScore": round(edge_score, 1),
+    }
+
+
 @app.post("/api/analyze")
 def analyze(req: AnalyzeRequest):
     img = decode_base64_image(req.image)
     pred_class, conf = manager.predict(img, req.dessertId, req.stage)
     parts = pred_class.split("/")
-    condition = parts[2] if len(parts) >= 3 else "ideal"
+    model_condition = parts[2] if len(parts) >= 3 else "ideal"
+
+    cv = analyze_visual_features(img, req.dessertId, req.stage)
+    condition = model_condition if model_condition != "ideal" else (cv["inferred_condition"] or "ideal")
 
     diag_map = load_diagnostics_map()
     template = (diag_map.get(pred_class) or diag_map.get(condition) or diag_map.get("mistake") or {}).copy()
@@ -205,10 +273,14 @@ def analyze(req: AnalyzeRequest):
 
     return {
         **template,
+        "texture": cv["texture"],
+        "colour": cv["colour"],
+        "consistency": cv["consistency"],
         "confidence": f"{round(conf * 100)}%",
         "predictedClass": pred_class,
         "condition": condition,
         "reminders": reminders,
+        "source": "live_cv",
     }
 
 

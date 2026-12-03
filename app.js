@@ -553,30 +553,28 @@ async function analyzeDessertFrame(imageDataUrl, context) {
   const stage = context.stage;
 
   if (imageDataUrl) {
-    try {
-      const missingIngredients = dessert.ingredients
-        .filter((i) => !state.availableIngredients.has(i.id))
-        .map((i) => i.id);
+    const missingIngredients = dessert.ingredients
+      .filter((i) => !state.availableIngredients.has(i.id))
+      .map((i) => i.id);
 
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image: imageDataUrl,
-          dessertId: dessert.id,
-          stage,
-          diet: context.diet,
-          missingIngredients,
-        }),
-      });
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        image: imageDataUrl,
+        dessertId: dessert.id,
+        stage,
+        diet: context.diet,
+        missingIngredients,
+      }),
+    });
 
-      if (res.ok) {
-        const data = await res.json();
-        return { ...data, analyzedFrame: true };
-      }
-    } catch {
-      // Static server fallback below
+    if (!res.ok) {
+      const errText = await res.text().catch(() => res.statusText);
+      throw new Error(`Vision API failed (${res.status}): ${errText}`);
     }
+    const data = await res.json();
+    return { ...data, analyzedFrame: true };
   }
 
   // Simulated fallback when using "Simulate Mistake Scan" or static server
@@ -612,6 +610,8 @@ async function runScan(isDemo = false) {
       diet: state.diet,
     });
     renderDiagnosis(result);
+  } catch (err) {
+    alert("Live Vision Oracle error: " + err.message + "\n\nMake sure uvicorn backend.server:app is running on port 8000.");
   } finally {
     scanOverlay.hidden = true;
     btnDemoScan.disabled = false;
@@ -634,7 +634,10 @@ function renderDiagnosis(result) {
     sevEl.textContent = "Potential Mistake";
   }
 
-  document.getElementById("diagnosis-confidence").textContent = `${result.confidence} confidence`;
+  const confText = result.source === "live_cv"
+    ? `${result.confidence} certainty • Live CV (${result.predictedClass})`
+    : `${result.confidence} certainty • Simulated Demo`;
+  document.getElementById("diagnosis-confidence").textContent = confText;
   document.getElementById("diagnosis-title").textContent = result.title;
   document.getElementById("diagnosis-detail").textContent = result.detail;
   document.getElementById("metric-texture").textContent = result.texture;
