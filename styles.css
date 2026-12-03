@@ -26,6 +26,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -47,10 +51,9 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 22px 26px;
-  filter: drop-shadow(0 24px 52px rgba(0, 0, 0, 0.72));
 }
 
-/* Torn, ragged, aged palm-leaf / bhojpatra parchment layer */
+/* Torn, ragged, aged palm-leaf / bhojpatra parchment layer (Safari-safe clip-path) */
 .parchment-sheet {
   position: absolute;
   inset: 4px;
@@ -66,10 +69,14 @@ body {
     ),
     radial-gradient(ellipse at 48% 42%, var(--parchment-light) 0%, var(--parchment) 58%, #c99a5b 88%, #9e6b38 100%);
   box-shadow:
-    inset 0 0 85px rgba(64, 34, 14, 0.58),
-    inset 0 0 22px rgba(34, 17, 7, 0.65);
-  border-radius: 6px 18px 9px 15px / 14px 5px 16px 8px;
-  filter: url(#torn-paper-edge);
+    inset 0 0 85px rgba(64, 34, 14, 0.52),
+    inset 0 0 22px rgba(34, 17, 7, 0.55);
+  clip-path: polygon(
+    0.8% 1.0%, 5% 0.3%, 10% 1.3%, 16% 0.4%, 22% 1.1%, 29% 0.2%, 36% 1.0%, 44% 0.4%, 52% 1.2%, 60% 0.3%, 68% 1.1%, 76% 0.3%, 84% 1.2%, 92% 0.4%, 99.0% 1.0%,
+    99.5% 6%, 98.6% 13%, 99.6% 21%, 98.7% 30%, 99.6% 39%, 98.5% 48%, 99.5% 57%, 98.7% 66%, 99.6% 75%, 98.6% 84%, 99.5% 92%, 99.0% 99.1%,
+    93% 99.6%, 86% 98.7%, 79% 99.5%, 71% 98.8%, 63% 99.6%, 55% 98.6%, 47% 99.5%, 39% 98.8%, 31% 99.6%, 23% 98.7%, 15% 99.5%, 8% 98.8%, 1.0% 99.0%,
+    0.3% 92%, 1.2% 83%, 0.3% 74%, 1.1% 65%, 0.3% 56%, 1.3% 47%, 0.3% 38%, 1.1% 29%, 0.4% 20%, 1.2% 11%, 0.4% 5%
+  );
 }
 
 /* Uneven age stains, foxing spots & water rings */
@@ -147,7 +154,6 @@ body {
   outline: 1.5px solid rgba(90, 56, 34, 0.72);
   outline-offset: -7px;
   border-radius: 4px 14px 6px 12px / 12px 4px 14px 5px;
-  filter: url(#hand-ink);
 }
 
 /* Topbar */
@@ -353,16 +359,8 @@ body {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.dessert-card:nth-child(odd) {
-  transform: rotate(-0.35deg);
-}
-
-.dessert-card:nth-child(even) {
-  transform: rotate(0.3deg);
-}
-
 .dessert-card:hover {
-  transform: translateY(-3px) rotate(0deg);
+  transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(158, 43, 31, 0.22);
 }
 

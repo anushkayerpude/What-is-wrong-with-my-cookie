@@ -61,6 +61,9 @@ const diagnosisCard = document.getElementById("diagnosis-card");
 
 // ---------- Navigation ----------
 function showView(stepKey) {
+  if (stepKey !== "bake" && state.cameraStream) {
+    stopCamera();
+  }
   Object.entries(views).forEach(([key, el]) => {
     const isTarget = key === stepKey;
     el.hidden = !isTarget;
@@ -213,8 +216,12 @@ dietOptions.addEventListener("change", (e) => {
     card.classList.toggle("selected", card.querySelector("input").checked);
   });
   if (state.selectedDessert) {
+    // Prune checked items that do not exist in the new dietary mode (e.g. egg in eggless/vegan)
+    const validIds = new Set(getPantryGroups(state.selectedDessert, state.diet).flatMap((g) => g.items.map((i) => i.id)));
+    state.availableIngredients = new Set([...state.availableIngredients].filter((id) => validIds.has(id)));
     renderPantryChecklist();
     updateSwapPreview();
+    syncToggleAllButton();
   }
 });
 
@@ -248,6 +255,14 @@ function renderPantryChecklist() {
     .join("");
 }
 
+function syncToggleAllButton() {
+  const toggleBtn = document.getElementById("btn-toggle-all-ingredients");
+  if (!toggleBtn || !state.selectedDessert) return;
+  const allItems = getPantryGroups(state.selectedDessert, state.diet).flatMap((g) => g.items);
+  const allChecked = allItems.length > 0 && allItems.every((i) => state.availableIngredients.has(i.id));
+  toggleBtn.textContent = allChecked ? "Uncheck all" : "Check all";
+}
+
 pantryChecklist.addEventListener("change", (e) => {
   const cb = e.target;
   if (!cb.dataset.ingId) return;
@@ -256,6 +271,7 @@ pantryChecklist.addEventListener("change", (e) => {
   } else {
     state.availableIngredients.delete(cb.dataset.ingId);
   }
+  syncToggleAllButton();
   updateSwapPreview();
 });
 
