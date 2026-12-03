@@ -13,7 +13,7 @@
 
 ### ✨ Inside the Scroll
 
-- **🧁 Strictly Sweet** — 16 desserts across 5 categories (*Cookies & Bars, Cakes & Loaves, Chilled & Creamy, Griddle & Tarts, Mithai & Warm*), each with its own watercolor painting on an old Veda folio.
+- **🧁 Sweets & Café Drinks** — 20 desserts & café drinks across 6 categories (*Cookies & Bars, Cakes & Loaves, Chilled & Creamy, Griddle & Tarts, Mithai & Warm, Café Drinks*), each with its own watercolor painting on an old Veda folio.
 - **🥣 Baked Your Way** — Scale any batch (`0.5×`–`4×`), flip between **Classic**, **Eggless**, **High-Protein**, or **Vegan**, and swap missing ingredients on the fly.
 - **👁️ Mid-Bake Oracle** — Point your camera at the bowl or tray to spot **texture**, **colour**, and **consistency** slip-ups with instant fixes & *"did you add sugar?"* nudges.
 
