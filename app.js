@@ -8,6 +8,7 @@ const state = {
   availableIngredients: new Set(),
   cameraStream: null,
   hasUploadedImage: false,
+  lastCapturedFrame: null,
 };
 
 // DOM Elements
@@ -443,18 +444,44 @@ function captureCurrentFrame() {
 
 /**
  * CV Model Integration Hook
- * Replace the simulated response below with a `fetch('/api/analyze', ...)` call
- * to your trained dessert vision model when your backend is ready.
+ * Calls POST /api/analyze on the FastAPI backend when a camera/upload frame
+ * is available, and falls back to simulated diagnostics if running statically.
  */
 async function analyzeDessertFrame(imageDataUrl, context) {
-  // Simulate model inference latency
-  await new Promise((resolve) => setTimeout(resolve, 1100));
-
   const dessert = context.dessert;
   const stage = context.stage;
+
+  if (imageDataUrl) {
+    try {
+      const missingIngredients = dessert.ingredients
+        .filter((i) => !state.availableIngredients.has(i.id))
+        .map((i) => i.id);
+
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image: imageDataUrl,
+          dessertId: dessert.id,
+          stage,
+          diet: context.diet,
+          missingIngredients,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        return { ...data, analyzedFrame: true };
+      }
+    } catch {
+      // Static server fallback below
+    }
+  }
+
+  // Simulated fallback when using "Simulate Mistake Scan" or static server
+  await new Promise((resolve) => setTimeout(resolve, 900));
   const diag = dessert.diagnostics[stage] || dessert.diagnostics.batter;
 
-  // Also check if user unchecked sugar or binder in pantry to surface smart reminders
   const extraReminders = [...diag.reminders];
   if (!state.availableIngredients.has("white_sugar") && !extraReminders.some((r) => r.toLowerCase().includes("sugar"))) {
     extraReminders.unshift("Did you add your sugar substitute?");
@@ -470,6 +497,7 @@ async function analyzeDessertFrame(imageDataUrl, context) {
 async function runScan(isDemo = false) {
   if (!state.selectedDessert) return;
   const frame = isDemo ? null : captureCurrentFrame();
+  state.lastCapturedFrame = frame;
   const stage = scanStageSelect.value;
 
   scanOverlay.hidden = false;
@@ -527,7 +555,63 @@ function renderDiagnosis(result) {
       chip.textContent = `${checked ? "☑" : "☐"} ${raw}`;
     });
   });
+
+  const feedbackBox = document.getElementById("feedback-box");
+  if (feedbackBox) {
+    feedbackBox.hidden = !result.analyzedFrame;
+    feedbackBox.querySelectorAll(".feedback-btn").forEach((b) => {
+      b.disabled = false;
+    });
+    refreshRetrainStatus();
+  }
 }
+
+async function refreshRetrainStatus() {
+  const statusEl = document.getElementById("retrain-status-text");
+  if (!statusEl) return;
+  try {
+    const res = await fetch("/api/retrain-status");
+    if (!res.ok) return;
+    const data = await res.json();
+    statusEl.textContent = data.isTraining
+      ? "Retraining model in background…"
+      : `${data.newImages}/${data.threshold} new scans queued`;
+  } catch {
+    // Ignore when running without FastAPI backend
+  }
+}
+
+document.getElementById("feedback-box")?.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".feedback-btn");
+  if (!btn || !state.lastCapturedFrame || !state.selectedDessert) return;
+
+  const condition = btn.dataset.cond;
+  const statusEl = document.getElementById("retrain-status-text");
+  document.querySelectorAll(".feedback-btn").forEach((b) => (b.disabled = true));
+
+  try {
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        image: state.lastCapturedFrame,
+        dessertId: state.selectedDessert.id,
+        stage: scanStageSelect.value,
+        condition,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (statusEl) {
+        statusEl.textContent = data.retrainTriggered
+          ? "Threshold reached — retraining started!"
+          : `Saved (${data.newImages}/${data.threshold} until auto-retrain)`;
+      }
+    }
+  } catch {
+    if (statusEl) statusEl.textContent = "Backend offline";
+  }
+});
 
 btnScanNow.addEventListener("click", () => runScan(false));
 btnDemoScan.addEventListener("click", () => runScan(true));
