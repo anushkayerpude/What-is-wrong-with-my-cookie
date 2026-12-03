@@ -970,10 +970,23 @@ body {
 }
 
 .upload-label {
+  position: relative;
   display: inline-flex;
   align-items: center;
   color: #f0dec0;
   border-color: #c89d66;
+  cursor: pointer;
+}
+
+.sr-only-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 .scan-overlay {

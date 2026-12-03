@@ -258,9 +258,9 @@
                     <p>Open your camera or offer a portrait of your bowl or tray</p>
                     <div class="camera-cta-row">
                       <button type="button" class="btn-primary" id="btn-start-camera">Enable Camera</button>
-                      <label class="btn-secondary upload-label">
+                      <label class="btn-secondary upload-label" for="photo-upload">
                         Upload Photo
-                        <input type="file" id="photo-upload" accept="image/*" hidden />
+                        <input type="file" id="photo-upload" accept="image/*" class="sr-only-input" />
                       </label>
                     </div>
                   </div>
@@ -277,6 +277,7 @@
                     Inspect &amp; Diagnose Now
                   </button>
                   <button type="button" class="btn-secondary" id="btn-stop-camera" hidden>Stop Camera</button>
+                  <button type="button" class="btn-secondary" id="btn-clear-photo" hidden>Change Photo</button>
                   <button type="button" class="btn-ghost" id="btn-demo-scan" title="Test the UI with a simulated mistake">
                     ✦ Simulate Mistake Scan
                   </button>

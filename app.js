@@ -53,6 +53,7 @@ const cameraPlaceholder = document.getElementById("camera-placeholder");
 const scanOverlay = document.getElementById("scan-overlay");
 const btnStartCamera = document.getElementById("btn-start-camera");
 const btnStopCamera = document.getElementById("btn-stop-camera");
+const btnClearPhoto = document.getElementById("btn-clear-photo");
 const btnScanNow = document.getElementById("btn-scan-now");
 const btnDemoScan = document.getElementById("btn-demo-scan");
 const photoUpload = document.getElementById("photo-upload");
@@ -438,18 +439,31 @@ document.querySelectorAll(".subtab-btn").forEach((btn) => {
 
 // ---------- Camera & CV Mistake Scanner ----------
 async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Camera API is unavailable here. Use localhost/HTTPS or upload a photo instead.");
+    return;
+  }
+
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" },
-      audio: false,
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+    } catch {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+
     state.cameraStream = stream;
     state.hasUploadedImage = false;
     photoUpload.value = "";
+    previewImage.hidden = true;
+    btnClearPhoto.hidden = true;
+    cameraPlaceholder.hidden = true;
     cameraVideo.srcObject = stream;
     cameraVideo.hidden = false;
-    previewImage.hidden = true;
-    cameraPlaceholder.hidden = true;
+    await cameraVideo.play().catch(() => {});
     btnStopCamera.hidden = false;
     btnScanNow.disabled = false;
   } catch (err) {
@@ -466,6 +480,7 @@ function stopCamera() {
     state.cameraStream.getTracks().forEach((t) => t.stop());
     state.cameraStream = null;
   }
+  cameraVideo.srcObject = null;
   cameraVideo.hidden = true;
   btnStopCamera.hidden = true;
   if (!state.hasUploadedImage) {
@@ -474,8 +489,24 @@ function stopCamera() {
   }
 }
 
+function clearUploadedPhoto() {
+  if (previewImage.src.startsWith("blob:")) {
+    URL.revokeObjectURL(previewImage.src);
+  }
+  previewImage.removeAttribute("src");
+  previewImage.hidden = true;
+  state.hasUploadedImage = false;
+  photoUpload.value = "";
+  btnClearPhoto.hidden = true;
+  if (!state.cameraStream) {
+    cameraPlaceholder.hidden = false;
+    btnScanNow.disabled = true;
+  }
+}
+
 btnStartCamera.addEventListener("click", startCamera);
 btnStopCamera.addEventListener("click", stopCamera);
+btnClearPhoto.addEventListener("click", clearUploadedPhoto);
 
 photoUpload.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
@@ -485,11 +516,14 @@ photoUpload.addEventListener("change", (e) => {
     URL.revokeObjectURL(previewImage.src);
   }
   const url = URL.createObjectURL(file);
+  previewImage.onload = () => {
+    previewImage.hidden = false;
+    cameraPlaceholder.hidden = true;
+    state.hasUploadedImage = true;
+    btnClearPhoto.hidden = false;
+    btnScanNow.disabled = false;
+  };
   previewImage.src = url;
-  previewImage.hidden = false;
-  cameraPlaceholder.hidden = true;
-  state.hasUploadedImage = true;
-  btnScanNow.disabled = false;
 });
 
 function captureCurrentFrame() {
